@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buenos Aires en Invierno — TempoTrip</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'cat-culture': '#4338CA',
+        'cat-culture-bg': '#EEF2FF',
+        'cat-food': '#B45309',
+        'cat-food-bg': '#FFFBEB',
+        'cat-outdoor': '#15803D',
+        'cat-outdoor-bg': '#F0FDF4',
+        'cat-nightlife': '#7E22CE',
+        'cat-nightlife-bg': '#FAF5FF',
+        'cat-cafe': '#9A3412',
+        'cat-cafe-bg': '#FFF7ED',
+        'cat-transit': '#475569',
+        'cat-transit-bg': '#F1F5F9',
+        'light-primary': '#003A3E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5257',
+        'light-on-primary-container': '#C6FAFF',
+        'light-secondary': '#4D6264',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D0E7E9',
+        'light-on-secondary-container': '#1F3436',
+        'light-tertiary': '#50290C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDE4',
+        'light-on-tertiary-container': '#4D2609',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#191C1C',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F4F4F5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAFAFA',
+        'light-surface-container': '#F4F4F5',
+        'light-surface-container-high': '#E4E4E7',
+        'light-surface-container-highest': '#D4D4D8',
+        'light-on-surface': '#191C1C',
+        'light-surface-variant': '#E4E4E7',
+        'light-on-surface-variant': '#404849',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#96D0D6',
+        'dark-primary': '#96D0D6',
+        'dark-on-primary': '#00363A',
+        'dark-primary-container': '#0F5257',
+        'dark-on-primary-container': '#C6FAFF',
+        'dark-secondary': '#B4CBCD',
+        'dark-on-secondary': '#1F3436',
+        'dark-secondary-container': '#384D4F',
+        'dark-on-secondary-container': '#D0E7E9',
+        'dark-tertiary': '#F8B991',
+        'dark-on-tertiary': '#4D2609',
+        'dark-tertiary-container': '#6B3F20',
+        'dark-on-tertiary-container': '#FFDBC7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#373A3A',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#191C1C',
+        'dark-surface-container': '#1D2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#323535',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#404849',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899293',
+        'dark-outline-variant': '#404849',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#2B676C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes routeDash {
+      to { stroke-dashoffset: -20; }
+    }
+    @keyframes pinPulse {
+      0%, 100% { transform: scale(1); opacity: 0.45; }
+      50% { transform: scale(1.65); opacity: 0; }
+    }
+    .anim-stop { animation: fadeSlideUp 0.45s cubic-bezier(0.2, 0, 0, 1) both; }
+    .route-animated { animation: routeDash 1.4s linear infinite; }
+    .pin-halo { transform-box: fill-box; transform-origin: center; animation: pinPulse 2s ease-out infinite; }
+    .card-lift { transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease-out; }
+    .card-lift:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(0, 58, 62, 0.1); }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Fixed Top Control Bar -->
+  <header class="sticky top-0 z-30 w-full bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-[1280px] mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <!-- Left: Destination & Season Context -->
+      <div class="flex items-center gap-gutter-md">
+        <a href="../home/TempoTripHome.html" aria-label="Volver al buscador" class="w-9 h-9 rounded-full border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface hover:border-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Buenos Aires</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Argentina · 3 días</span>
+          </div>
+          <div class="inline-flex items-center gap-gutter-xs text-light-tertiary">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">ac_unit</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Mediados de Invierno (Julio) · 8°C–15°C · Anochece 18:05</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Budget Thermometer & Actions -->
+      <div class="flex items-center gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs min-w-[240px]">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">PRESUPUESTO EN VIVO</span>
+            <span id="budget-readout" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-error tabular-nums">$348 / $320 USD</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+            <div id="budget-bar" class="h-full rounded-full bg-light-error transition-all duration-surface-enter" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-with-icon -->
+          <button id="optimize-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="optimizeAllBudget()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Optimizar Presupuesto</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button id="share-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="shareTrip()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+            <span id="share-label" data-design-text-token="label-lg" class="font-label text-label-lg">Compartir Itinerario</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 60/40 Split Workspace -->
+  <main class="flex-1 w-full max-w-[1280px] mx-auto px-gutter-lg py-gutter-lg grid grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left Column (60% -> 7 cols): Vertical Timeline -->
+    <section class="col-span-7 flex flex-col gap-gutter-lg">
+
+      <!-- Savings Feedback Banner (hidden until optimized) -->
+      <div id="savings-banner" class="hidden rounded-lg bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+          <span id="savings-text" data-design-text-token="body-md" class="font-body text-body-md">Ahorraste $56 USD ajustando paradas a alternativas cercanas.</span>
+        </div>
+        <button type="button" onclick="resetItinerary()" class="font-label text-label-md underline">Restaurar original</button>
+      </div>
+
+      <!-- Day Selector Tabs + Weather Summary -->
+      <div class="flex flex-col gap-gutter-sm">
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Días del itinerario" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <button role="tab" id="tab-day-1" aria-selected="true" onclick="selectDay(1)" class="day-tab px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Día 1</span>
+            </button>
+            <button role="tab" id="tab-day-2" aria-selected="false" onclick="selectDay(2)" class="day-tab px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Día 2</span>
+            </button>
+            <button role="tab" id="tab-day-3" aria-selected="false" onclick="selectDay(3)" class="day-tab px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Día 3</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+          <div>
+            <h2 id="day-theme" data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface">Recoleta &amp; Palermo</h2>
+            <p id="day-weather" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Mañana soleada (14°C) ideal para exteriores antes de las 16:30; refugios cálidos al anochecer.</p>
+          </div>
+          <span id="day-total" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">Día: $118 USD</span>
+        </div>
+
+        <!-- Daylight & Packing Bento Strip -->
+        <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+              <span class="material-symbols-outlined text-[15px] text-warning" aria-hidden="true">wb_twilight</span>
+              <span>Luz solar: 07:55 – 18:05</span>
+            </span>
+            <span class="text-light-outline-variant">|</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Equipaje: Abrigo térmico · Tarjeta SUBE · Paraguas</span>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-cat-outdoor-bg text-cat-outdoor font-label text-label-sm">Exteriores antes 16:30</span>
+        </div>
+      </div>
+
+      <!-- Vertical Timeline Container (populated by JS) -->
+      <div id="timeline-list" class="flex flex-col"></div>
+
+    </section>
+
+    <!-- Right Column (40% -> 5 cols): Synchronized Interactive Map -->
+    <aside class="col-span-5 sticky top-[96px]">
+      <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col shadow-sm">
+        <div class="px-gutter-md py-gutter-sm border-b border-light-outline-variant flex items-center justify-between bg-light-surface-container-low">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">map</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Mapa sincronizado</span>
+          </div>
+          <span id="map-day-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">DÍA 1 · 5 PARADAS</span>
+        </div>
+
+        <!-- Custom Interactive Vector Map of Buenos Aires (Editorial Street Grid) -->
+        <div class="relative w-full h-[540px] bg-light-surface-container-low">
+          <svg id="ba-map" viewBox="0 0 460 520" class="w-full h-full select-none" role="img" aria-label="Mapa interactivo de Buenos Aires">
+            <defs>
+              <pattern id="city-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F4F4F5" stroke-width="1"></path>
+              </pattern>
+            </defs>
+            <rect width="460" height="520" fill="#FFFFFF"></rect>
+            <rect width="380" height="520" fill="url(#city-grid)"></rect>
+
+            <!-- Water: Río de la Plata & Puerto Madero Docks -->
+            <path d="M 350 0 L 460 0 L 460 520 L 395 520 Q 380 350 365 200 Z" fill="#E0F2FE"></path>
+            <rect x="345" y="275" width="12" height="35" rx="2" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="1"></rect>
+            <rect x="348" y="320" width="12" height="38" rx="2" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="1"></rect>
+            <rect x="351" y="368" width="12" height="38" rx="2" fill="#BAE6FD" stroke="#7DD3FC" stroke-width="1"></rect>
+            <text x="412" y="130" fill="#4D6264" font-family="Plus Jakarta Sans" font-size="10" font-weight="600" transform="rotate(84 412 130)">RÍO DE LA PLATA</text>
+
+            <!-- Parks & Green Plazas -->
+            <ellipse cx="145" cy="115" rx="55" ry="40" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="1"></ellipse>
+            <ellipse cx="265" cy="185" rx="28" ry="18" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="1"></ellipse>
+            <rect x="368" y="340" width="24" height="90" rx="8" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="1"></rect>
+
+            <!-- Subte Line D (Dashed Teal) -->
+            <path d="M 60 60 L 145 145 L 235 222 L 295 310" fill="none" stroke="#96D0D6" stroke-width="3" stroke-dasharray="4 4"></path>
+
+            <!-- Major Avenues -->
+            <line x1="35" y1="85" x2="365" y2="260" stroke="#E4E4E7" stroke-width="3.5"></line>
+            <line x1="255" y1="40" x2="295" y2="480" stroke="#E4E4E7" stroke-width="4"></line>
+            <line x1="60" y1="305" x2="365" y2="310" stroke="#E4E4E7" stroke-width="3"></line>
+            <line x1="120" y1="40" x2="175" y2="470" stroke="#F4F4F5" stroke-width="2.5"></line>
+            <line x1="40" y1="210" x2="355" y2="215" stroke="#F4F4F5" stroke-width="2.5"></line>
+
+            <!-- Avenue Labels -->
+            <text x="165" y="168" fill="#71717A" font-family="JetBrains Mono" font-size="8" transform="rotate(27 165 168)">AV. DEL LIBERTADOR</text>
+            <text x="262" y="365" fill="#71717A" font-family="JetBrains Mono" font-size="8" transform="rotate(86 262 365)">AV. 9 DE JULIO</text>
+
+            <!-- Neighborhood Labels -->
+            <text x="90" y="68" fill="#404849" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" letter-spacing="1.2">PALERMO</text>
+            <text x="210" y="138" fill="#404849" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" letter-spacing="1.2">RECOLETA</text>
+            <text x="235" y="285" fill="#404849" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" letter-spacing="1.2">CENTRO</text>
+            <text x="242" y="425" fill="#404849" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" letter-spacing="1.2">SAN TELMO</text>
+            <text x="328" y="265" fill="#404849" font-family="Plus Jakarta Sans" font-size="10" font-weight="700">PTO. MADERO</text>
+
+            <!-- Route Polyline & Pins (rendered by JS) -->
+            <polyline id="map-route" class="route-animated" fill="none" stroke="#003A3E" stroke-width="2.5" stroke-dasharray="6 4" points></polyline>
+            <g id="map-pins"></g>
+          </svg>
+
+          <!-- Top-Right Floating Map Controls -->
+          <div class="absolute top-gutter-md right-gutter-md flex flex-col gap-gutter-xs">
+            <button type="button" aria-label="Acercar mapa" class="w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shadow-sm hover:border-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            </button>
+            <button type="button" aria-label="Alejar mapa" class="w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shadow-sm hover:border-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">remove</span>
+            </button>
+            <button type="button" aria-label="Centrar ruta" class="w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-primary shadow-sm hover:border-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+            </button>
+          </div>
+
+          <!-- Floating Active Stop Card on Map -->
+          <div id="map-tooltip" class="absolute bottom-gutter-md left-gutter-md right-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md shadow-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span id="tip-num" class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm inline-flex items-center justify-center">1</span>
+              <div>
+                <p id="tip-name" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Cementerio de la Recoleta</p>
+                <p id="tip-meta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">10:00 – 11:45 · Recoleta</p>
+              </div>
+            </div>
+            <span id="tip-cost" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">$14 USD</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    const initialTrip = {
+      targetBudgetUsd: 320,
+      days: [
+        {
+          dayNumber: 1,
+          themeTitle: 'Recoleta & Palermo',
+          weatherNote: 'Mañana soleada (14°C) ideal para exteriores antes de las 16:30; refugios cálidos al anochecer.',
+          stops: [
+            {
+              id: 'd1-1', startTime: '10:00', endTime: '11:45',
+              placeName: 'Cementerio de la Recoleta', neighborhood: 'Recoleta',
+              description: 'Recorrido arquitectónico al aire libre aprovechando la luz solar directa de la mañana.',
+              category: 'CULTURE', weatherSuitability: 'SUNLIGHT_OPTIMAL',
+              estimatedCostUsd: 14, transitFromPrevious: null,
+              mapPos: { x: 242, y: 165 },
+              budgetAlternative: { name: 'Basílica del Pilar & Feria Francia (Gratis)', estimatedCostUsd: 0, reason: 'Acceso libre justo al lado' }
+            },
+            {
+              id: 'd1-2', startTime: '12:15', endTime: '13:45',
+              placeName: 'El Sanjuanino', neighborhood: 'Recoleta',
+              description: 'Almuerzo clásico de empanadas salteñas y locro caliente de invierno.',
+              category: 'FOOD', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 22, transitFromPrevious: { mode: 'WALK', durationMinutes: 8, costUsd: 0 },
+              mapPos: { x: 228, y: 188 },
+              budgetAlternative: { name: 'Empanadas al paso en La Cocina', estimatedCostUsd: 11, reason: 'Misma zona, mitad de precio' }
+            },
+            {
+              id: 'd1-3', startTime: '14:15', endTime: '16:15',
+              placeName: 'Jardín Japonés & Rosedal', neighborhood: 'Palermo',
+              description: 'Caminata entre puentes y lagos antes de que baje la temperatura a las 16:30.',
+              category: 'OUTDOOR', weatherSuitability: 'SUNLIGHT_OPTIMAL',
+              estimatedCostUsd: 12, transitFromPrevious: { mode: 'SUBWAY', durationMinutes: 15, costUsd: 1 },
+              mapPos: { x: 145, y: 115 },
+              budgetAlternative: { name: 'Parque Tres de Febrero & Rosedal (Gratis)', estimatedCostUsd: 0, reason: 'Entrada libre y abierta' }
+            },
+            {
+              id: 'd1-4', startTime: '16:45', endTime: '18:30',
+              placeName: 'El Ateneo Grand Splendid', neighborhood: 'Recoleta',
+              description: 'Refugio cálido al atardecer en el antiguo teatro convertido en librería, con café en el escenario.',
+              category: 'CAFE_BREAK', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 16, transitFromPrevious: { mode: 'SUBWAY', durationMinutes: 14, costUsd: 1 },
+              mapPos: { x: 235, y: 222 },
+              budgetAlternative: { name: 'Recorrido por El Ateneo + Café cortado', estimatedCostUsd: 6, reason: 'Solo café en barra' }
+            },
+            {
+              id: 'd1-5', startTime: '20:00', endTime: '22:00',
+              placeName: 'Parrilla Don Julio (Mesa barra)', neighborhood: 'Palermo Soho',
+              description: 'Cena de cortes argentinos y malbec en ambiente acogedor.',
+              category: 'FOOD', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 52, transitFromPrevious: { mode: 'TAXI', durationMinutes: 15, costUsd: 6 },
+              mapPos: { x: 118, y: 152 },
+              budgetAlternative: { name: 'Parrilla La Hormiga (Palermo)', estimatedCostUsd: 26, reason: 'Porciones abundantes a mitad de costo' }
+            }
+          ]
+        },
+        {
+          dayNumber: 2,
+          themeTitle: 'San Telmo & Puerto Madero',
+          weatherNote: 'Día ventoso junto al río (11°C); caminata matinal en Puerto Madero y tarde cubierta en Mercado de San Telmo.',
+          stops: [
+            {
+              id: 'd2-1', startTime: '10:00', endTime: '11:30',
+              placeName: 'Puente de la Mujer & Diques', neighborhood: 'Puerto Madero',
+              description: 'Paseo despejado por los diques con sol de media mañana.',
+              category: 'OUTDOOR', weatherSuitability: 'SUNLIGHT_OPTIMAL',
+              estimatedCostUsd: 0, transitFromPrevious: null,
+              mapPos: { x: 355, y: 315 }
+            },
+            {
+              id: 'd2-2', startTime: '12:00', endTime: '13:45',
+              placeName: 'Mercado de San Telmo', neighborhood: 'San Telmo',
+              description: 'Almuerzo bajo techo entre puestos históricos de antigüedades y choripán gourmet.',
+              category: 'FOOD', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 18, transitFromPrevious: { mode: 'WALK', durationMinutes: 16, costUsd: 0 },
+              mapPos: { x: 285, y: 398 }
+            },
+            {
+              id: 'd2-3', startTime: '14:15', endTime: '16:15',
+              placeName: 'Museo de Arte Moderno (MAMBA)', neighborhood: 'San Telmo',
+              description: 'Exhibiciones contemporáneas en un antiguo edificio industrial climatizado.',
+              category: 'CULTURE', weatherSuitability: 'ALL_WEATHER',
+              estimatedCostUsd: 10, transitFromPrevious: { mode: 'WALK', durationMinutes: 6, costUsd: 0 },
+              mapPos: { x: 272, y: 432 },
+              budgetAlternative: { name: 'Galerías de Defensa & Plaza Dorrego (Gratis)', estimatedCostUsd: 0, reason: 'Paseo libre por pasajes' }
+            },
+            {
+              id: 'd2-4', startTime: '17:00', endTime: '18:30',
+              placeName: 'La Poesía Café Notable', neighborhood: 'San Telmo',
+              description: 'Merienda con medialunas tibias al caer el sol.',
+              category: 'CAFE_BREAK', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 12, transitFromPrevious: { mode: 'WALK', durationMinutes: 7, costUsd: 0 },
+              mapPos: { x: 298, y: 418 }
+            },
+            {
+              id: 'd2-5', startTime: '20:30', endTime: '22:30',
+              placeName: 'Show de Tango en Bar Sur', neighborhood: 'San Telmo',
+              description: 'Milonga íntima y orquesta en vivo en esquina tradicional.',
+              category: 'NIGHTLIFE', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 70, transitFromPrevious: { mode: 'WALK', durationMinutes: 5, costUsd: 0 },
+              mapPos: { x: 280, y: 448 },
+              budgetAlternative: { name: 'Milonga La Catedral (Entrada + clase)', estimatedCostUsd: 18, reason: 'Ambiente local y económico' }
+            }
+          ]
+        },
+        {
+          dayNumber: 3,
+          themeTitle: 'Centro Histórico & Av. Corrientes',
+          weatherNote: 'Último día cultural en interiores históricos, cafés notables y cierre teatral en Av. Corrientes.',
+          stops: [
+            {
+              id: 'd3-1', startTime: '09:30', endTime: '11:30',
+              placeName: 'Plaza de Mayo & Cabildo', neighborhood: 'Monserrat',
+              description: 'Recorrido matinal por el corazón histórico y la Catedral Metropolitana.',
+              category: 'CULTURE', weatherSuitability: 'SUNLIGHT_OPTIMAL',
+              estimatedCostUsd: 0, transitFromPrevious: null,
+              mapPos: { x: 302, y: 312 }
+            },
+            {
+              id: 'd3-2', startTime: '12:00', endTime: '13:30',
+              placeName: 'Café Tortoni', neighborhood: 'Monserrat',
+              description: 'Chocolate caliente con churros en el café más antiguo de Buenos Aires.',
+              category: 'CAFE_BREAK', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 16, transitFromPrevious: { mode: 'WALK', durationMinutes: 9, costUsd: 0 },
+              mapPos: { x: 274, y: 310 }
+            },
+            {
+              id: 'd3-3', startTime: '14:00', endTime: '16:00',
+              placeName: 'Teatro Colón (Visita Guiada)', neighborhood: 'San Nicolás',
+              description: 'Visita interior a la sala lírica más importante de Sudamérica.',
+              category: 'CULTURE', weatherSuitability: 'ALL_WEATHER',
+              estimatedCostUsd: 35, transitFromPrevious: { mode: 'SUBWAY', durationMinutes: 10, costUsd: 1 },
+              mapPos: { x: 262, y: 262 },
+              budgetAlternative: { name: 'Palacio Libertad / CCK (Gratis)', estimatedCostUsd: 0, reason: 'Arquitectura y muestras sin costo' }
+            },
+            {
+              id: 'd3-4', startTime: '19:30', endTime: '21:30',
+              placeName: 'Pizzería Güerrín', neighborhood: 'Av. Corrientes',
+              description: 'Pizza porteña al molde de mozzarella y fugazzeta antes de despedir la ciudad.',
+              category: 'FOOD', weatherSuitability: 'INDOOR_COZY',
+              estimatedCostUsd: 18, transitFromPrevious: { mode: 'WALK', durationMinutes: 8, costUsd: 0 },
+              mapPos: { x: 248, y: 278 }
+            }
+          ]
+        }
+      ]
+    };
+
+    let tripState = JSON.parse(JSON.stringify(initialTrip));
+    let activeDay = 1;
+    let activeStopId = 'd1-1';
+
+    const catStyles = {
+      CULTURE: { label: 'Cultura', bg: 'bg-cat-culture-bg', text: 'text-cat-culture' },
+      FOOD: { label: 'Gastronomía', bg: 'bg-cat-food-bg', text: 'text-cat-food' },
+      OUTDOOR: { label: 'Aire libre', bg: 'bg-cat-outdoor-bg', text: 'text-cat-outdoor' },
+      NIGHTLIFE: { label: 'Nocturno', bg: 'bg-cat-nightlife-bg', text: 'text-cat-nightlife' },
+      CAFE_BREAK: { label: 'Café notable', bg: 'bg-cat-cafe-bg', text: 'text-cat-cafe' }
+    };
+
+    const weatherBadges = {
+      SUNLIGHT_OPTIMAL: { icon: 'wb_sunny', label: 'Aprovecha luz solar', cls: 'bg-cat-outdoor-bg text-cat-outdoor' },
+      INDOOR_COZY: { icon: 'local_cafe', label: 'Refugio cálido', cls: 'bg-cat-cafe-bg text-cat-cafe' },
+      ALL_WEATHER: { icon: 'museum', label: 'Todo clima', cls: 'bg-cat-transit-bg text-cat-transit' }
+    };
+
+    function calcTotals() {
+      let total = 0;
+      tripState.days.forEach(d => d.stops.forEach(s => {
+        total += s.estimatedCostUsd + (s.transitFromPrevious ? s.transitFromPrevious.costUsd : 0);
+      }));
+      return total;
+    }
+
+    function updateBudgetBar() {
+      const total = calcTotals();
+      const target = tripState.targetBudgetUsd;
+      const pct = Math.min(100, Math.round((total / target) * 100));
+      const readout = document.getElementById('budget-readout');
+      const bar = document.getElementById('budget-bar');
+      readout.textContent = `$${total} / $${target} USD`;
+      bar.style.width = pct + '%';
+      readout.className = 'font-mono text-mono-md tabular-nums ' + (total > target ? 'text-light-error' : total > target * 0.9 ? 'text-warning' : 'text-success');
+      bar.className = 'h-full rounded-full transition-all duration-surface-enter ' + (total > target ? 'bg-light-error' : total > target * 0.9 ? 'bg-warning' : 'bg-success');
+    }
+
+    function selectDay(dayNum) {
+      activeDay = dayNum;
+      document.querySelectorAll('.day-tab').forEach((btn, idx) => {
+        const selected = (idx + 1) === dayNum;
+        btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+        btn.className = selected
+          ? 'day-tab px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change'
+          : 'day-tab px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+      });
+      const day = tripState.days.find(d => d.dayNumber === activeDay);
+      if (day && day.stops.length > 0) activeStopId = day.stops[0].id;
+      renderAll();
+    }
+
+    function swapStop(stopId) {
+      const day = tripState.days.find(d => d.dayNumber === activeDay);
+      const stop = day.stops.find(s => s.id === stopId);
+      if (!stop || !stop.budgetAlternative || stop.swapped) return;
+      const diff = stop.estimatedCostUsd - stop.budgetAlternative.estimatedCostUsd;
+      stop.placeName = stop.budgetAlternative.name;
+      stop.estimatedCostUsd = stop.budgetAlternative.estimatedCostUsd;
+      stop.description = stop.budgetAlternative.reason;
+      stop.swapped = true;
+      renderAll();
+    }
+
+    function removeStop(stopId) {
+      const day = tripState.days.find(d => d.dayNumber === activeDay);
+      day.stops = day.stops.filter(s => s.id !== stopId);
+      if (day.stops.length > 0) activeStopId = day.stops[0].id;
+      renderAll();
+    }
+
+    function optimizeAllBudget() {
+      let saved = 0;
+      tripState.days.forEach(d => {
+        d.stops.forEach(s => {
+          if (s.budgetAlternative && !s.swapped) {
+            saved += (s.estimatedCostUsd - s.budgetAlternative.estimatedCostUsd);
+            s.placeName = s.budgetAlternative.name;
+            s.estimatedCostUsd = s.budgetAlternative.estimatedCostUsd;
+            s.description = s.budgetAlternative.reason;
+            s.swapped = true;
+          }
+        });
+      });
+      if (saved > 0) {
+        document.getElementById('savings-banner').classList.remove('hidden');
+        document.getElementById('savings-text').textContent = `Ahorraste $${saved} USD cambiando paradas por alternativas económicas cercanas.`;
+      }
+      renderAll();
+    }
+
+    function resetItinerary() {
+      tripState = JSON.parse(JSON.stringify(initialTrip));
+      document.getElementById('savings-banner').classList.add('hidden');
+      renderAll();
+    }
+
+    function shareTrip() {
+      document.getElementById('share-label').textContent = 'URL copiada ✓';
+      setTimeout(() => { document.getElementById('share-label').textContent = 'Compartir Itinerario'; }, 2000);
+    }
+
+    function focusStop(stopId) {
+      activeStopId = stopId;
+      renderMap();
+      document.querySelectorAll('.stop-card').forEach(c => {
+        if (c.dataset.stopId === stopId) {
+          c.classList.add('border-light-primary');
+          c.classList.remove('border-light-outline-variant');
+        } else {
+          c.classList.remove('border-light-primary');
+          c.classList.add('border-light-outline-variant');
+        }
+      });
+    }
+
+    function renderMap() {
+      const day = tripState.days.find(d => d.dayNumber === activeDay);
+      const routeEl = document.getElementById('map-route');
+      const pinsEl = document.getElementById('map-pins');
+      document.getElementById('map-day-label').textContent = `DÍA ${activeDay} · ${day.stops.length} PARADAS`;
+
+      const pts = day.stops.map(s => `${s.mapPos.x},${s.mapPos.y}`).join(' ');
+      routeEl.setAttribute('points', pts);
+
+      pinsEl.innerHTML = day.stops.map((s, idx) => {
+        const isActive = s.id === activeStopId;
+        const r = isActive ? 15 : 12;
+        const fill = isActive ? '#50290C' : '#003A3E';
+        const halo = isActive ? `<circle class="pin-halo" cx="${s.mapPos.x}" cy="${s.mapPos.y}" r="22" fill="#50290C" />` : '';
+        return `
+          <g class="cursor-pointer" onclick="focusStop('${s.id}')">
+            ${halo}
+            <circle cx="${s.mapPos.x}" cy="${s.mapPos.y}" r="${r}" fill="${fill}" stroke="#FFFFFF" stroke-width="2.5" />
+            <text x="${s.mapPos.x}" y="${s.mapPos.y + 4}" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="11" font-weight="600">${idx + 1}</text>
+          </g>
+        `;
+      }).join('');
+
+      const activeIdx = day.stops.findIndex(s => s.id === activeStopId);
+      const activeStop = day.stops[activeIdx >= 0 ? activeIdx : 0];
+      if (activeStop) {
+        document.getElementById('tip-num').textContent = (activeIdx >= 0 ? activeIdx : 0) + 1;
+        document.getElementById('tip-name').textContent = activeStop.placeName;
+        document.getElementById('tip-meta').textContent = `${activeStop.startTime} – ${activeStop.endTime} · ${activeStop.neighborhood}`;
+        document.getElementById('tip-cost').textContent = `$${activeStop.estimatedCostUsd} USD`;
+      }
+    }
+
+    function renderAll() {
+      updateBudgetBar();
+      const day = tripState.days.find(d => d.dayNumber === activeDay);
+      document.getElementById('day-theme').textContent = day.themeTitle;
+      document.getElementById('day-weather').textContent = day.weatherNote;
+      const dayCost = day.stops.reduce((acc, s) => acc + s.estimatedCostUsd + (s.transitFromPrevious ? s.transitFromPrevious.costUsd : 0), 0);
+      document.getElementById('day-total').textContent = `Día: $${dayCost} USD`;
+
+      const listEl = document.getElementById('timeline-list');
+      listEl.innerHTML = day.stops.map((s, idx) => {
+        const cat = catStyles[s.category] || catStyles.CULTURE;
+        const wb = weatherBadges[s.weatherSuitability] || weatherBadges.ALL_WEATHER;
+        const isActive = s.id === activeStopId;
+        const transitHtml = s.transitFromPrevious ? `
+          <div class="flex items-center gap-gutter-md pl-[78px] py-gutter-sm">
+            <div class="w-[2px] h-6 bg-light-outline-variant"></div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${s.transitFromPrevious.mode === 'WALK' ? 'directions_walk' : s.transitFromPrevious.mode === 'SUBWAY' ? 'directions_subway' : 'local_taxi'}</span>
+              <span>${s.transitFromPrevious.durationMinutes} min ${s.transitFromPrevious.mode === 'WALK' ? 'caminando' : s.transitFromPrevious.mode === 'SUBWAY' ? 'subte' : 'taxi'}${s.transitFromPrevious.costUsd > 0 ? ' · $' + s.transitFromPrevious.costUsd : ''}</span>
+            </span>
+          </div>
+        ` : '';
+
+        return `
+          ${transitHtml}
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-[68px] pt-gutter-md flex flex-col items-end shrink-0">
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">${s.startTime}</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${s.endTime}</span>
+            </div>
+            <div class="pt-[22px] shrink-0">
+              <span class="w-6 h-6 rounded-full ${isActive ? 'bg-light-tertiary' : 'bg-light-primary'} text-light-on-primary font-mono text-mono-sm inline-flex items-center justify-center">${idx + 1}</span>
+            </div>
+            <article
+              data-stop-id="${s.id}"
+              onmouseenter="focusStop('${s.id}')"
+              onclick="focusStop('${s.id}')"
+              class="stop-card flex-1 rounded-lg bg-light-surface-container-lowest border ${isActive ? 'border-light-primary' : 'border-light-outline-variant'} p-gutter-md flex flex-col gap-gutter-sm cursor-pointer transition-colors duration-state-change"
+            >
+              <header class="flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span class="px-gutter-sm py-gutter-xs rounded-full ${cat.bg} ${cat.text} font-label text-label-sm">${cat.label}</span>
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ${wb.cls} font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${wb.icon}</span>
+                      <span>${wb.label}</span>
+                    </span>
+                  </div>
+                  <h3 class="font-title text-title-lg text-light-on-surface">${s.placeName}</h3>
+                  <span class="font-body text-body-sm text-light-on-surface-variant">${s.neighborhood}</span>
+                </div>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">$${s.estimatedCostUsd} USD</span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant">${s.description}</p>
+              <footer class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
+                ${s.budgetAlternative && !s.swapped ? `
+                  <button type="button" onclick="event.stopPropagation(); swapStop('${s.id}')" class="inline-flex items-center gap-gutter-xs text-light-primary hover:underline font-label text-label-md">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">swap_horiz</span>
+                    <span>Cambiar por ${s.budgetAlternative.name.split('(')[0].trim()} ($${s.budgetAlternative.estimatedCostUsd})</span>
+                  </button>
+                ` : `
+                  <span class="font-label text-label-sm text-light-on-surface-variant">${s.swapped ? '✓ Opción económica aplicada' : 'Tarifa base'}</span>
+                `}
+                <button type="button" onclick="event.stopPropagation(); removeStop('${s.id}')" aria-label="Eliminar parada" class="text-light-on-surface-variant hover:text-light-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        `;
+      }).join('');
+
+      renderMap();
+    }
+
+    renderAll();
+  </script>
+
+
+</body></html>

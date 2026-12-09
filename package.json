@@ -1,0 +1,32 @@
+{
+  "name": "tempotrip-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frotnend"
+  ],
+  "scripts": {
+    "sandbox": "ampx sandbox",
+    "typecheck": "tsc --noEmit -p amplify",
+    "test": "node --import tsx --test \"amplify/**/*.test.ts\"",
+    "dev:frontend": "npm --workspace=frotnend run dev",
+    "build:frontend": "npm --workspace=frotnend run build",
+    "test:frontend": "npm --workspace=frotnend run test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "latest",
+    "@aws-sdk/client-location": "latest",
+    "aws-amplify": "latest"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend": "latest",
+    "@aws-amplify/backend-cli": "latest",
+    "@types/node": "^26.6.11",
+    "aws-cdk-lib": "latest",
+    "constructs": "latest",
+    "esbuild": "latest",
+    "tsx": "latest",
+    "typescript": "latest"
+  }
+}

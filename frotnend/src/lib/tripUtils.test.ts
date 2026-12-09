@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { DEMO_TRIPS } from '../data/demos.js';
+import {
+  applyStopSwap,
+  calculateDayTotal,
+  calculateTripTotal,
+  formatUsd,
+  getCategoryMeta,
+  getSuitabilityMeta,
+  getTransitMeta,
+  optimizePlanBudget,
+  parseDaysJson,
+  projectCoordinatesToMap,
+  removeStopFromPlan,
+} from './tripUtils.js';
+
+describe('tripUtils', () => {
+  it('calcula totales por día y viaje incluyendo traslados', () => {
+    const ba = DEMO_TRIPS[0];
+    assert.equal(calculateDayTotal(ba.days[0]), 124);
+    assert.equal(calculateTripTotal(ba), 304);
+    assert.equal(formatUsd(10), '$10');
+    assert.equal(formatUsd(10.5), '$10.50');
+  });
+
+  it('applyStopSwap reemplaza parada por alternativa económica y recalcula total', () => {
+    const ba = DEMO_TRIPS[0];
+    const before = calculateTripTotal(ba);
+    const { plan: after, savedUsd } = applyStopSwap(ba, 1, 'd1-1');
+
+    assert.equal(savedUsd, 14);
+    assert.equal(calculateTripTotal(after), before - 14);
+    assert.equal(after.days[0].stops[0].swapped, true);
+    assert.equal(after.days[0].stops[0].estimatedCostUsd, 0);
+
+    // Una segunda llamada sobre la misma parada no vuelve a descontar
+    const { savedUsd: secondSaved } = applyStopSwap(after, 1, 'd1-1');
+    assert.equal(secondSaved, 0);
+  });
+
+  it('optimizePlanBudget aplica todas las alternativas disponibles', () => {
+    const ba = DEMO_TRIPS[0];
+    const { plan: optimized, savedUsd } = optimizePlanBudget(ba);
+    assert.ok(savedUsd > 100);
+    assert.ok(calculateTripTotal(optimized) < optimized.targetBudgetUsd);
+  });
+
+  it('removeStopFromPlan elimina parada y limpia transitFromPrevious si pasa a ser primera', () => {
+    const ba = DEMO_TRIPS[0];
+    const updated = removeStopFromPlan(ba, 1, 'd1-1');
+    assert.equal(updated.days[0].stops[0].id, 'd1-2');
+    assert.equal(updated.days[0].stops[0].transitFromPrevious, null);
+  });
+
+  it('projectCoordinatesToMap proyecta coordenadas reales y maneja paradas sin coords', () => {
+    const ba = DEMO_TRIPS[0];
+    const pts = projectCoordinatesToMap(ba.days[0].stops, 460, 520);
+    assert.equal(pts.length, 5);
+    for (const pt of pts) {
+      assert.ok(pt.x >= 0 && pt.x <= 460);
+      assert.ok(pt.y >= 0 && pt.y <= 520);
+    }
+
+    const noCoordsPts = projectCoordinatesToMap(
+      [{ ...ba.days[0].stops[0], coordinates: null }],
+      460,
+      520,
+    );
+    assert.equal(noCoordsPts.length, 1);
+    assert.ok(Number.isFinite(noCoordsPts[0].x) && Number.isFinite(noCoordsPts[0].y));
+  });
+
+  it('mapea enums del backend y parsea daysJson en string o array', () => {
+    assert.equal(getCategoryMeta('CULTURE').label, 'Cultura');
+    assert.equal(getCategoryMeta('SHOPPING').label, 'Compras');
+    assert.equal(getSuitabilityMeta('SUNLIGHT_OPTIMAL').icon, 'wb_sunny');
+    assert.equal(getSuitabilityMeta('INDOOR_SHELTER').label, 'Refugio interior');
+    assert.equal(getTransitMeta('TRANSIT').label, 'transporte público');
+
+    const sampleDays = DEMO_TRIPS[0].days;
+    assert.equal(parseDaysJson(JSON.stringify(sampleDays)).length, 3);
+    assert.equal(parseDaysJson(sampleDays).length, 3);
+    assert.deepEqual(parseDaysJson('invalid-json'), []);
+  });
+});
