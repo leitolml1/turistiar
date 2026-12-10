@@ -24,10 +24,10 @@ const schema = a.schema({
     })
     .secondaryIndexes((index) => [index('slug').queryField('listTripBySlug')])
     .authorization((allow) => [
-      allow.owner(),
+      // Guest-first: el cliente guarda de forma anónima con el Identity Pool,
+      // así que los viajes no tienen owner. Invitados y usuarios con sesión
+      // pueden leer y crear sin cambiar de authMode.
       allow.guest().to(['read', 'create']),
-      // 'identityPool' porque es el modo de autorización por defecto (ver abajo):
-      // así los usuarios con sesión también funcionan sin cambiar authMode.
       allow.authenticated('identityPool').to(['read', 'create']),
     ]),
 

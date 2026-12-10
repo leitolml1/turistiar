@@ -8,13 +8,21 @@ import {
   SearchPlaceIndexForTextCommand,
 } from '@aws-sdk/client-location';
 import type { Schema } from '../../data/resource';
+import {
+  CATEGORIES,
+  SUITABILITIES,
+  TRANSIT_MODES,
+  type Category,
+  type Suitability,
+  type TransitMode,
+} from '../../data/domain';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Configuración
  * ──────────────────────────────────────────────────────────────────────────── */
 
 const REGION = process.env.AWS_REGION ?? 'us-east-1';
-const MODEL_ID = process.env.BEDROCK_MODEL_ID ?? 'amazon.nova-lite-v1:0';
+const MODEL_ID = process.env.BEDROCK_MODEL_ID ?? 'us.amazon.nova-2-lite-v1:0';
 const PLACE_INDEX_NAME = process.env.PLACE_INDEX_NAME || undefined;
 
 // Presupuesto de tiempo (la Lambda tiene 30 s y AppSync corta a los 30 s):
@@ -42,27 +50,7 @@ const locationClient = PLACE_INDEX_NAME
  * Tipos
  * ──────────────────────────────────────────────────────────────────────────── */
 
-const CATEGORIES = [
-  'OUTDOOR',
-  'INDOOR',
-  'FOOD',
-  'CULTURE',
-  'SHOPPING',
-  'NIGHTLIFE',
-  'RELAX',
-] as const;
-const SUITABILITIES = [
-  'SUNLIGHT_OPTIMAL',
-  'ANY_WEATHER',
-  'INDOOR_SHELTER',
-  'EVENING_ATMOSPHERE',
-  'WEATHER_SENSITIVE',
-] as const;
-const TRANSIT_MODES = ['WALK', 'TRANSIT', 'TAXI', 'DRIVE'] as const;
-
-type Category = (typeof CATEGORIES)[number];
-type Suitability = (typeof SUITABILITIES)[number];
-type TransitMode = (typeof TRANSIT_MODES)[number];
+const TRANSIT_MODES_PROMPT = TRANSIT_MODES.map((mode) => `"${mode}"`).join(' | ');
 
 interface Coordinates {
   lat: number;
@@ -169,7 +157,7 @@ REGLAS DE NEGOCIO
 1. Agrupa las paradas de cada día por cercanía geográfica para evitar traslados largos.
 2. Adapta los horarios a la luz solar y al clima reales del mes/estación pedidos, según el hemisferio del destino (p. ej. "mediados de invierno" en Buenos Aires = julio; "primavera" en Tokio = marzo-mayo). Si no hay fecha, usa la estación más probable según la fecha actual. Actividades al aire libre en las horas cálidas y con luz; museos, cafés, teatros y cenas al anochecer. "seasonContext" sigue el formato "<Estación/mes> · <mín>°C–<máx>°C · Anochece HH:MM".
 3. Cada día tiene entre 3 y 5 paradas, con horarios secuenciales sin solaparse, en formato 24 h "HH:MM", entre 08:00 y 23:00.
-4. Todos los costos están en USD por persona. Gratis = 0. "transitFromPrevious" es null en la primera parada de cada día; en las demás es {"mode": "WALK"|"TRANSIT"|"TAXI"|"DRIVE", "durationMinutes": número, "estimatedCostUsd": número}.
+4. Todos los costos están en USD por persona. Gratis = 0. "transitFromPrevious" es null en la primera parada de cada día; en las demás es {"mode": ${TRANSIT_MODES_PROMPT}, "durationMinutes": número, "estimatedCostUsd": número}.
 5. "budgetAlternative" es OBLIGATORIO en toda parada con estimatedCostUsd > 0 (una opción más barata o gratuita, cercana y real). Si el costo es 0, usa null.
 6. Respeta el presupuesto: la suma de costos de paradas y traslados no debe superar "targetBudgetUsd", y "estimatedTotalUsd" debe ser esa suma. Si no se indicó presupuesto, asume uno moderado y razonable para el destino y refléjalo en "targetBudgetUsd".
 7. Usa únicamente lugares reales y conocidos, con coordenadas decimales reales aproximadas. No inventes lugares.
@@ -548,6 +536,15 @@ async function generateWithBedrock(
 
   if (response.stopReason === 'max_tokens') {
     throw new Error('El itinerario es demasiado largo. Prueba con menos días.');
+  }
+
+  if (
+    response.stopReason === 'content_filtered' ||
+    response.stopReason === 'guardrail_intervened'
+  ) {
+    throw new Error(
+      'La respuesta fue bloqueada por las políticas de contenido. Reformula tu petición.',
+    );
   }
 
   const text = (response.output?.message?.content ?? [])

@@ -7,8 +7,8 @@ import {
   getTripBySlugApi,
   isBackendConnected,
   saveTripApi,
-  setActivePreviewTrip,
 } from '../lib/amplifyClient';
+import { setActivePreviewTrip } from '../lib/tripStorage';
 import {
   applyStopSwap,
   calculateDayTotal,

@@ -46,6 +46,14 @@ describe('tripUtils', () => {
     assert.ok(calculateTripTotal(optimized) < optimized.targetBudgetUsd);
   });
 
+  it('optimizePlanBudget es idempotente y no descuenta dos veces', () => {
+    const first = optimizePlanBudget(DEMO_TRIPS[0]);
+    const second = optimizePlanBudget(first.plan);
+
+    assert.equal(second.savedUsd, 0);
+    assert.equal(calculateTripTotal(second.plan), calculateTripTotal(first.plan));
+  });
+
   it('removeStopFromPlan elimina parada y limpia transitFromPrevious si pasa a ser primera', () => {
     const ba = DEMO_TRIPS[0];
     const updated = removeStopFromPlan(ba, 1, 'd1-1');

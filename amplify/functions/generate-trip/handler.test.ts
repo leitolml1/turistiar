@@ -117,6 +117,10 @@ describe('extractJson', () => {
   it('lanza errores claros ante ausencia de objeto o JSON corrupto', () => {
     assert.throws(() => extractJson('sin llaves'), /no devolvió un JSON reconocible/);
     assert.throws(() => extractJson('{invalid json}'), /JSON inválido/);
+    assert.throws(
+      () => extractJson('{"destination":"París","days":[{"stops":[]'),
+      /JSON/,
+    );
   });
 });
 
@@ -171,6 +175,35 @@ describe('normalizeStop y normalizePlan', () => {
       estimatedCostUsd: 2.5,
     });
     assert.equal(second.budgetAlternative, null);
+  });
+
+  it('preserva los enums extendidos y cae a los valores por defecto ante desconocidos', () => {
+    const stop = normalizeStop(
+      {
+        placeName: 'Café Tortoni',
+        category: 'cafe_break',
+        weatherSuitability: 'indoor_cozy',
+        transitFromPrevious: { mode: 'subway', durationMinutes: 12, estimatedCostUsd: 1 },
+      },
+      2,
+      1,
+    )!;
+
+    assert.equal(stop.category, 'CAFE_BREAK');
+    assert.equal(stop.weatherSuitability, 'INDOOR_COZY');
+    assert.deepEqual(stop.transitFromPrevious, {
+      mode: 'SUBWAY',
+      durationMinutes: 12,
+      estimatedCostUsd: 1,
+    });
+
+    const fallback = normalizeStop(
+      { placeName: 'Lugar raro', category: 'PICNIC', weatherSuitability: 'MAGIC' },
+      1,
+      0,
+    )!;
+    assert.equal(fallback.category, 'OUTDOOR');
+    assert.equal(fallback.weatherSuitability, 'ANY_WEATHER');
   });
 
   it('recalcula el total, valida moneda, respeta daysCount y descarta días vacíos', () => {
@@ -358,6 +391,30 @@ describe('enriquecimiento (Wikipedia y Location Service)', () => {
     assert.equal(plan.days[0].stops[0].imageUrl, 'https://img/place.jpg');
     assert.equal(plan.days[0].stops[1].imageUrl, 'https://img/place.jpg');
   });
+
+  it('enrichStops resuelve sin error cuando el timeout aborta las consultas', async () => {
+    const hangingFetch: typeof fetch = (_input, init) =>
+      new Promise((_resolve, reject) => {
+        const signal = init?.signal;
+        if (!signal) return;
+        signal.addEventListener('abort', () =>
+          reject(new DOMException('Aborted', 'AbortError')),
+        );
+      });
+
+    const plan = normalizePlan(
+      { days: [{ stops: [{ placeName: 'Plaza Mayor' }] }] },
+      { prompt: 'paseo corto', budgetUsd: null },
+    );
+
+    await enrichStops(plan, {
+      fetchFn: hangingFetch,
+      locationClient: null,
+      timeoutMs: 25,
+    });
+
+    assert.equal(plan.days[0].stops[0].imageUrl, null);
+  });
 });
 
 describe('createGenerateTripHandler (integración)', () => {
@@ -408,6 +465,29 @@ describe('createGenerateTripHandler (integración)', () => {
           () => {},
         ),
       /tardó demasiado/,
+    );
+  });
+
+  it('traduce el filtro de contenido de Bedrock a un error claro', async () => {
+    const handler = createGenerateTripHandler({
+      bedrockClient: {
+        async send() {
+          return {
+            stopReason: 'guardrail_intervened',
+            output: { message: { content: [] } },
+          };
+        },
+      },
+    });
+
+    await assert.rejects(
+      () =>
+        handler(
+          makeEvent({ prompt: 'Un viaje tranquilo a Roma' }),
+          {} as never,
+          () => {},
+        ),
+      /políticas de contenido/,
     );
   });
 

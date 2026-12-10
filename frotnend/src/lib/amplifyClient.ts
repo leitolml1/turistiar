@@ -3,6 +3,13 @@ import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../../amplify/data/resource';
 import { DEMO_TRIPS } from '../data/demos';
 import type { SavedTripSummary, TripPlan } from '../types/trip';
+import {
+  getActivePreviewTrip,
+  getDemoTrip,
+  readLocalTrips,
+  setActivePreviewTrip,
+  writeLocalTrip,
+} from './tripStorage';
 import { calculateTripTotal, parseDaysJson } from './tripUtils';
 
 const outputsModules = import.meta.glob<{ default: Record<string, unknown> }>(
@@ -18,9 +25,6 @@ if (firstOutputs && typeof firstOutputs === 'object' && Object.keys(firstOutputs
   configured = true;
 }
 
-const LOCAL_TRIPS_KEY = 'tempotrip_saved_trips_v1';
-const SESSION_PREVIEW_KEY = 'tempotrip_active_preview_v1';
-
 export function isBackendConnected(): boolean {
   return configured;
 }
@@ -32,43 +36,6 @@ function getClient() {
     );
   }
   return generateClient<Schema>();
-}
-
-function readLocalTrips(): TripPlan[] {
-  try {
-    const raw = localStorage.getItem(LOCAL_TRIPS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as TripPlan[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalTrip(plan: TripPlan): void {
-  try {
-    const existing = readLocalTrips().filter((t) => t.slug !== plan.slug);
-    localStorage.setItem(LOCAL_TRIPS_KEY, JSON.stringify([plan, ...existing].slice(0, 20)));
-  } catch {
-    // localStorage no disponible
-  }
-}
-
-export function setActivePreviewTrip(plan: TripPlan): void {
-  try {
-    sessionStorage.setItem(SESSION_PREVIEW_KEY, JSON.stringify(plan));
-  } catch {
-    // sessionStorage no disponible
-  }
-}
-
-export function getActivePreviewTrip(): TripPlan | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_PREVIEW_KEY);
-    return raw ? (JSON.parse(raw) as TripPlan) : null;
-  } catch {
-    return null;
-  }
 }
 
 export async function generateTripPlanApi(input: {
@@ -150,8 +117,6 @@ export async function getTripBySlugApi(slug: string): Promise<TripPlan | null> {
     return getActivePreviewTrip() ?? DEMO_TRIPS[0];
   }
 
-  const demoMatch = DEMO_TRIPS.find((d) => d.slug === slug);
-
   if (configured) {
     try {
       const client = getClient();
@@ -180,7 +145,7 @@ export async function getTripBySlugApi(slug: string): Promise<TripPlan | null> {
   const localMatch = readLocalTrips().find((t) => t.slug === slug);
   if (localMatch) return localMatch;
 
-  return demoMatch ?? null;
+  return getDemoTrip(slug);
 }
 
 export async function listSavedTripsApi(): Promise<SavedTripSummary[]> {

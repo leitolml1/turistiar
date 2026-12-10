@@ -1,23 +1,10 @@
-export type Category =
-  | 'OUTDOOR'
-  | 'INDOOR'
-  | 'FOOD'
-  | 'CULTURE'
-  | 'SHOPPING'
-  | 'NIGHTLIFE'
-  | 'RELAX'
-  | 'CAFE_BREAK';
+import type {
+  Category,
+  Suitability,
+  TransitMode,
+} from '../../../amplify/data/domain';
 
-export type Suitability =
-  | 'SUNLIGHT_OPTIMAL'
-  | 'ANY_WEATHER'
-  | 'INDOOR_SHELTER'
-  | 'EVENING_ATMOSPHERE'
-  | 'WEATHER_SENSITIVE'
-  | 'INDOOR_COZY'
-  | 'ALL_WEATHER';
-
-export type TransitMode = 'WALK' | 'TRANSIT' | 'TAXI' | 'DRIVE' | 'SUBWAY';
+export type { Category, Suitability, TransitMode };
 
 export interface Coordinates {
   lat: number;
