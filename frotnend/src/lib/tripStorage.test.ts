@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from 'node:test';
 import { DEMO_TRIPS } from '../data/demos.js';
 import {
   getActivePreviewTrip,
+  getClientId,
   getDemoTrip,
   readLocalTrips,
   setActivePreviewTrip,
@@ -79,6 +80,34 @@ describe('tripStorage', () => {
 
     localStorage.setItem(LOCAL_TRIPS_KEY, '{"a":1}');
     assert.deepEqual(readLocalTrips(), []);
+  });
+
+  it('readLocalTrips descarta entradas corruptas o sin días', () => {
+    const valid = DEMO_TRIPS[0];
+    localStorage.setItem(
+      LOCAL_TRIPS_KEY,
+      JSON.stringify([
+        valid,
+        { slug: 'sin-dias', days: [] },
+        { slug: 'sin-paradas', days: [{ dayNumber: 1, stops: [{}] }] },
+        null,
+        'texto',
+      ]),
+    );
+
+    assert.deepEqual(
+      readLocalTrips().map((trip) => trip.slug),
+      [valid.slug],
+    );
+  });
+
+  it('getClientId genera y reutiliza el mismo identificador', () => {
+    const first = getClientId();
+    const second = getClientId();
+
+    assert.ok(first.length > 0);
+    assert.equal(first, second);
+    assert.equal(localStorage.getItem('tempotrip_client_id_v1'), first);
   });
 
   it('guarda y recupera el preview de la sesión', () => {

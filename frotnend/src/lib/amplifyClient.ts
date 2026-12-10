@@ -5,6 +5,7 @@ import { DEMO_TRIPS } from '../data/demos';
 import type { SavedTripSummary, TripPlan } from '../types/trip';
 import {
   getActivePreviewTrip,
+  getClientId,
   getDemoTrip,
   readLocalTrips,
   setActivePreviewTrip,
@@ -87,6 +88,7 @@ export async function saveTripApi(plan: TripPlan): Promise<TripPlan> {
 
   const created = await client.models.Trip.create({
     slug: plan.slug,
+    clientId: getClientId(),
     userPrompt: plan.userPrompt,
     destination: plan.destination,
     country: plan.country,
@@ -154,7 +156,10 @@ export async function listSavedTripsApi(): Promise<SavedTripSummary[]> {
   if (configured) {
     try {
       const client = getClient();
-      const res = await client.models.Trip.list({ limit: 25 });
+      const res = await client.models.Trip.listTripsByClientId(
+        { clientId: getClientId() },
+        { limit: 25 },
+      );
       for (const item of res.data ?? []) {
         const days = parseDaysJson(item.daysJson);
         bySlug.set(item.slug, {

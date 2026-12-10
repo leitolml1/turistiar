@@ -12,12 +12,20 @@ interface SavedTripsDrawerProps {
 export function SavedTripsDrawer({ open, onClose }: SavedTripsDrawerProps) {
   const [trips, setTrips] = useState<SavedTripSummary[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setLoading(true);
+    setError(null);
     listSavedTripsApi()
       .then(setTrips)
+      .catch((err) => {
+        setTrips([]);
+        setError(
+          err instanceof Error ? err.message : 'No se pudieron cargar los viajes.',
+        );
+      })
       .finally(() => setLoading(false));
   }, [open]);
 
@@ -52,6 +60,10 @@ export function SavedTripsDrawer({ open, onClose }: SavedTripsDrawerProps) {
             <p className="font-body text-body-md text-light-on-surface-variant">
               Cargando itinerarios...
             </p>
+          ) : error ? (
+            <div className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-sm font-body text-body-md">
+              {error}
+            </div>
           ) : trips.length === 0 ? (
             <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg text-center flex flex-col gap-gutter-sm">
               <span className="material-symbols-outlined text-[28px] text-light-primary mx-auto">

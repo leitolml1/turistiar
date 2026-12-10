@@ -9,6 +9,7 @@ const schema = a.schema({
   Trip: a
     .model({
       slug: a.string().required(),
+      clientId: a.string().required(),
       userPrompt: a.string().required(),
       destination: a.string().required(),
       country: a.string().required(),
@@ -22,7 +23,10 @@ const schema = a.schema({
       packingTips: a.string().array(),
       isPublic: a.boolean().default(true),
     })
-    .secondaryIndexes((index) => [index('slug').queryField('listTripBySlug')])
+    .secondaryIndexes((index) => [
+      index('slug').queryField('listTripBySlug'),
+      index('clientId').queryField('listTripsByClientId'),
+    ])
     .authorization((allow) => [
       // Guest-first: el cliente guarda de forma anónima con el Identity Pool,
       // así que los viajes no tienen owner. Invitados y usuarios con sesión

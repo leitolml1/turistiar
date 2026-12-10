@@ -56,6 +56,12 @@ export function TripWorkspacePage() {
       if (cancelled) return;
       if (loaded) {
         const cloned = structuredClone(loaded);
+        if (!Array.isArray(cloned.days) || cloned.days.length === 0) {
+          setPlan(null);
+          setOriginalPlan(null);
+          setLoading(false);
+          return;
+        }
         cloned.estimatedTotalUsd = calculateTripTotal(cloned);
         setOriginalPlan(structuredClone(cloned));
         setPlan(cloned);

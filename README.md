@@ -37,15 +37,41 @@ viajes contra AppSync/DynamoDB y cae al respaldo local si algo falla.
 El despliegue se hace desde la consola de AWS Amplify, sin credenciales locales:
 
 1. Subir el repo a GitHub.
-2. En AWS Amplify: **Create new app > GitHub**, elegir el repo y la rama `main`.
+2. En AWS Amplify: **Create new app > GitHub**, región **us-east-1**, elegir el repo
+   y la rama (`main` o `master`).
 3. Dejar que Amplify cree el service role (`AmplifyBackendDeployFullAccess`).
-4. Build image: **Node 22** (Amplify usa `amplify.yml` de la raíz).
+4. Build image: **Node 22** o superior (Amplify usa `amplify.yml` de la raíz).
 5. **Save and deploy**.
 
 `amplify.yml` ejecuta `ampx pipeline-deploy` (backend Gen 2) y `npm run build:frontend`
 (SPA en `frotnend/dist`). `amplify_outputs.json` se genera durante el build y no se
 versiona. Para cambiar el modelo sin tocar código, define `BEDROCK_MODEL_ID` en
 **Environment variables** de la app y redeploy.
+
+### Regla SPA (obligatoria para links compartidos)
+
+Con React Router, abrir directo `/trip/:slug` requiere un rewrite. En
+**Hosting > Rewrites and redirects** reemplazar las reglas por:
+
+```json
+[
+  {
+    "source": "</^[^.]+$|\\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>",
+    "status": "200",
+    "target": "/index.html",
+    "condition": null
+  }
+]
+```
+
+Sin esta regla, "Compartir Itinerario" funciona al navegar dentro de la app pero
+devuelve 404 al abrir la URL en otra pestaña o en incógnito.
+
+### Control de costos
+
+Como el acceso es guest-first, cualquiera con la URL puede invocar Bedrock. Crear una
+alerta en **AWS Budgets** (p. ej. USD 5) con notificación por email antes de compartir
+la demo públicamente.
 
 ## Tests y tipos
 
