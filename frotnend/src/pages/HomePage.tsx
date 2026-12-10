@@ -1,47 +1,43 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { LanguageToggle } from '../components/LanguageToggle';
 import { SavedTripsDrawer } from '../components/SavedTripsDrawer';
-import { DEMO_CARDS } from '../data/demos';
+import { getDemoCards, getDemoTripForSlug } from '../data/demoLocale';
+import { useI18n } from '../i18n/I18nProvider';
+import { MESSAGES, type Messages } from '../i18n/messages';
 import {
   generateTripPlanApi,
   isBackendConnected,
 } from '../lib/amplifyClient';
+import { calculateTripTotal, formatUsd } from '../lib/tripUtils';
 import type { PaceOption } from '../types/trip';
 
-const SUGGESTIONS = [
-  {
-    label: 'Buenos Aires · Invierno · $320',
-    prompt:
-      'Quiero viajar a Buenos Aires a mediados de invierno por 3 días con $320 USD',
-    days: 3,
-    budget: 320,
-  },
-  {
-    label: 'Kioto · Primavera · $500',
-    prompt: '4 días en Kioto en primavera con presupuesto de $500 USD',
-    days: 4,
-    budget: 500,
-  },
-  {
-    label: 'Roma · Verano · $600',
-    prompt:
-      '3 días en Roma en verano con $600 USD evitando el calor del mediodía',
-    days: 3,
-    budget: 600,
-  },
+const PREVIEW_SLUG = 'buenos-aires-invierno';
+// Paradas del día 1 que se muestran en la vista previa (con su insignia).
+const PREVIEW_STOP_INDEXES = [0, 2, 3];
+const PREVIEW_BADGE_CLASSES = [
+  'bg-cat-outdoor-bg text-cat-outdoor',
+  'bg-cat-outdoor-bg text-cat-outdoor',
+  'bg-cat-cafe-bg text-cat-cafe',
 ];
 
-const LOADING_STEPS = [
-  { pct: 33, text: 'Analizando clima estacional y horas de luz...' },
-  { pct: 66, text: 'Agrupando barrios sin desvíos...' },
-  { pct: 95, text: 'Ajustando paradas y alternativas a tu presupuesto...' },
-];
+const LOADING_PCTS = [33, 66, 95];
+
+// Textos "de fábrica" del buscador en todos los idiomas: si el usuario no los
+// editó, se reemplazan al cambiar de idioma.
+const DEFAULT_PROMPTS = new Set(
+  Object.values(MESSAGES).flatMap((msgs) => [
+    msgs.home.defaultPrompt,
+    ...msgs.home.suggestions.map((item) => item.prompt),
+  ]),
+);
+
+type Suggestion = Messages['home']['suggestions'][number];
 
 export function HomePage() {
   const navigate = useNavigate();
-  const [prompt, setPrompt] = useState(
-    'Quiero viajar a Buenos Aires a mediados de invierno por 3 días con $320 USD',
-  );
+  const { lang, m } = useI18n();
+  const [prompt, setPrompt] = useState(m.home.defaultPrompt);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [daysCount, setDaysCount] = useState<number>(3);
   const [budgetUsd, setBudgetUsd] = useState<string>('320');
@@ -53,6 +49,26 @@ export function HomePage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const backendConnected = isBackendConnected();
+  const demoCards = getDemoCards(lang);
+  const previewTrip = getDemoTripForSlug(PREVIEW_SLUG, lang)!;
+  const previewDay = previewTrip.days[0];
+  const previewBudgetLabel = `${formatUsd(calculateTripTotal(previewTrip))} / ${formatUsd(
+    previewTrip.targetBudgetUsd,
+  )}`;
+  // "Mediados de Invierno (Julio) · 8°C–15°C · Anochece 18:05" → clima y luz
+  const previewClimate = previewTrip.seasonContext.split(' · ').slice(1).join(' · ');
+
+  useEffect(() => {
+    setPrompt((current) => {
+      if (!DEFAULT_PROMPTS.has(current)) return current;
+      // Mantiene la sugerencia elegida, pero en el idioma nuevo.
+      for (const msgs of Object.values(MESSAGES)) {
+        const idx = msgs.home.suggestions.findIndex((item) => item.prompt === current);
+        if (idx >= 0) return m.home.suggestions[idx].prompt;
+      }
+      return m.home.defaultPrompt;
+    });
+  }, [m]);
 
   useEffect(() => {
     if (!isGenerating) {
@@ -61,7 +77,7 @@ export function HomePage() {
     }
     const timer = window.setInterval(() => {
       setLoadingStepIdx((idx) =>
-        idx < LOADING_STEPS.length - 1 ? idx + 1 : idx,
+        idx < LOADING_PCTS.length - 1 ? idx + 1 : idx,
       );
     }, 1800);
     return () => window.clearInterval(timer);
@@ -70,7 +86,7 @@ export function HomePage() {
   async function handleGenerate() {
     const trimmed = prompt.trim();
     if (trimmed.length < 5) {
-      setErrorMsg('Describe tu viaje con al menos 5 caracteres.');
+      setErrorMsg(m.home.promptTooShort);
       return;
     }
 
@@ -78,8 +94,7 @@ export function HomePage() {
     setIsGenerating(true);
 
     try {
-      const paceSuffix =
-        pace === 'equilibrado' ? '' : ` (ritmo ${pace})`;
+      const paceSuffix = pace === 'equilibrado' ? '' : m.paceSuffix(pace);
       const parsedBudget = Number(budgetUsd);
       const plan = await generateTripPlanApi({
         prompt: `${trimmed}${paceSuffix}`,
@@ -91,24 +106,24 @@ export function HomePage() {
       });
       navigate(`/trip/${plan.slug}`, { state: { plan } });
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Ocurrió un error al generar tu itinerario.';
+      const message = err instanceof Error ? err.message : m.home.genericError;
       setErrorMsg(message);
     } finally {
       setIsGenerating(false);
     }
   }
 
-  function applySuggestion(item: (typeof SUGGESTIONS)[number]) {
+  function applySuggestion(item: Suggestion) {
     setPrompt(item.prompt);
     setDaysCount(item.days);
     setBudgetUsd(String(item.budget));
     setErrorMsg(null);
   }
 
-  const currentLoading = LOADING_STEPS[loadingStepIdx];
+  const currentLoading = {
+    pct: LOADING_PCTS[loadingStepIdx],
+    text: m.home.loadingSteps[loadingStepIdx],
+  };
 
   return (
     <div id="top" className="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
@@ -124,7 +139,7 @@ export function HomePage() {
             <span className="font-title text-title-lg text-light-on-surface">TempoTrip</span>
           </Link>
 
-          <nav className="flex items-center gap-gutter-md md:gap-gutter-lg" aria-label="Navegación principal">
+          <nav className="flex items-center gap-gutter-md md:gap-gutter-lg" aria-label={m.home.mainNav}>
             <span
               className={`hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm ${
                 backendConnected
@@ -133,14 +148,14 @@ export function HomePage() {
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-current" />
-              {backendConnected ? 'AWS Amplify conectado' : 'Modo demo local'}
+              {backendConnected ? m.home.backendOn : m.home.backendOff}
             </span>
 
             <a
               href="#demos"
               className="hidden sm:inline font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change"
             >
-              Explorar demos
+              {m.home.exploreDemos}
             </a>
 
             <button
@@ -151,8 +166,10 @@ export function HomePage() {
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 bookmark_border
               </span>
-              <span className="font-label text-label-md">Mis viajes</span>
+              <span className="font-label text-label-md">{m.home.myTrips}</span>
             </button>
+
+            <LanguageToggle />
           </nav>
         </div>
       </header>
@@ -167,22 +184,22 @@ export function HomePage() {
                 wb_twilight
               </span>
               <span className="font-label text-label-md">
-                Itinerarios por luz solar, clima y presupuesto
+                {m.home.heroChip}
               </span>
             </div>
 
             <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">
-              Viajes con ritmo propio, pensados para cada estación.
+              {m.home.heroTitle}
             </h1>
 
             <p className="font-body text-body-lg text-light-on-surface-variant max-w-prose">
-              Escribe a dónde quieres ir, en qué época y con qué presupuesto. Generamos una línea de tiempo horaria sin desvíos ni sorpresas.
+              {m.home.heroText}
             </p>
 
             {/* Search Card */}
             <div className="w-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-md">
               <label htmlFor="trip-prompt" className="sr-only">
-                Describe tu viaje
+                {m.home.promptLabel}
               </label>
               <textarea
                 id="trip-prompt"
@@ -192,7 +209,7 @@ export function HomePage() {
                 maxLength={600}
                 disabled={isGenerating}
                 className="w-full border-0 bg-transparent resize-none font-body text-body-lg text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 p-gutter-xs"
-                placeholder="Ej. Quiero viajar a Buenos Aires por mediados de invierno con $320 USD..."
+                placeholder={m.home.promptPlaceholder}
               />
 
               {/* Collapsible Optional Controls */}
@@ -200,13 +217,13 @@ export function HomePage() {
                 <div className="pt-gutter-md border-t border-light-outline-variant grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
                   <div className="flex flex-col gap-gutter-xs">
                     <span className="font-label text-label-md text-light-on-surface-variant">
-                      Duración (1–7 días)
+                      {m.home.durationLabel}
                     </span>
                     <div className="inline-flex items-center gap-gutter-sm">
                       <button
                         type="button"
                         onClick={() => setDaysCount((d) => Math.max(1, d - 1))}
-                        aria-label="Menos días"
+                        aria-label={m.home.fewerDays}
                         className="w-8 h-8 rounded-full border border-light-outline-variant inline-flex items-center justify-center hover:border-light-primary"
                       >
                         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -214,12 +231,12 @@ export function HomePage() {
                         </span>
                       </button>
                       <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
-                        {daysCount} {daysCount === 1 ? 'día' : 'días'}
+                        {daysCount} {m.common.days(daysCount)}
                       </span>
                       <button
                         type="button"
                         onClick={() => setDaysCount((d) => Math.min(7, d + 1))}
-                        aria-label="Más días"
+                        aria-label={m.home.moreDays}
                         className="w-8 h-8 rounded-full border border-light-outline-variant inline-flex items-center justify-center hover:border-light-primary"
                       >
                         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -234,7 +251,7 @@ export function HomePage() {
                       htmlFor="budget-input"
                       className="font-label text-label-md text-light-on-surface-variant"
                     >
-                      Presupuesto (USD)
+                      {m.home.budgetLabel}
                     </label>
                     <div className="relative flex items-center">
                       <span className="font-mono text-mono-md text-light-on-surface-variant pl-gutter-sm">
@@ -255,7 +272,7 @@ export function HomePage() {
 
                   <div className="flex flex-col gap-gutter-xs">
                     <span className="font-label text-label-md text-light-on-surface-variant">
-                      Ritmo
+                      {m.home.paceLabel}
                     </span>
                     <div className="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-md bg-light-surface-container-low border border-light-outline-variant">
                       {(['relajado', 'equilibrado', 'intenso'] as const).map((option) => (
@@ -263,13 +280,14 @@ export function HomePage() {
                           key={option}
                           type="button"
                           onClick={() => setPace(option)}
+                          aria-pressed={pace === option}
                           className={`py-gutter-xs rounded-sm font-label text-label-sm capitalize ${
                             pace === option
                               ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
                               : 'text-light-on-surface-variant'
                           }`}
                         >
-                          {option}
+                          {m.pace[option]}
                         </button>
                       ))}
                     </div>
@@ -288,7 +306,7 @@ export function HomePage() {
                     tune
                   </span>
                   <span className="font-label text-label-md">
-                    Ajustar días, presupuesto y ritmo
+                    {m.home.adjustControls}
                   </span>
                 </button>
 
@@ -302,7 +320,7 @@ export function HomePage() {
                     auto_awesome
                   </span>
                   <span className="font-label text-label-lg">
-                    {isGenerating ? 'Generando...' : 'Generar Itinerario'}
+                    {isGenerating ? m.home.generating : m.home.generate}
                   </span>
                 </button>
               </div>
@@ -311,9 +329,9 @@ export function HomePage() {
             {/* Quick Suggestion Chips */}
             <div className="flex flex-wrap items-center gap-gutter-sm">
               <span className="font-body text-body-sm text-light-on-surface-variant">
-                Sugerencias:
+                {m.home.suggestionsLabel}
               </span>
-              {SUGGESTIONS.map((item) => (
+              {m.home.suggestions.map((item) => (
                 <button
                   key={item.label}
                   type="button"
@@ -336,7 +354,7 @@ export function HomePage() {
                     <span className="font-body text-body-md">{errorMsg}</span>
                     {!backendConnected && (
                       <span className="font-body text-body-sm">
-                        Mientras tanto puedes abrir cualquiera de las 3 rutas interactivas de demostración abajo.
+                        {m.home.demoHint(demoCards.length)}
                       </span>
                     )}
                   </div>
@@ -346,7 +364,7 @@ export function HomePage() {
                   onClick={() => setErrorMsg(null)}
                   className="font-label text-label-sm underline shrink-0"
                 >
-                  Cerrar
+                  {m.common.close}
                 </button>
               </div>
             )}
@@ -356,7 +374,7 @@ export function HomePage() {
               <div className="w-full rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-md text-left flex flex-col gap-gutter-sm">
                 <div className="flex items-center justify-between">
                   <span className="font-title text-title-md text-light-on-surface">
-                    Diseñando tu ruta inteligente...
+                    {m.home.loadingTitle}
                   </span>
                   <span className="font-mono text-mono-sm text-light-primary tabular-nums">
                     {currentLoading.pct}%
@@ -377,24 +395,27 @@ export function HomePage() {
 
           {/* Right 5 cols: Live Itinerary Preview Bento */}
           <div className="lg:col-span-5 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm flex flex-col anim-enter anim-delay-1 card-lift">
-            <div className="relative h-48 w-full">
+            <div className="relative h-48 w-full bg-gradient-to-br from-light-secondary-container via-light-surface-container to-light-surface-container-high">
               <img
-                src={DEMO_CARDS[0].imageUrl}
-                alt="Vista previa de Buenos Aires en invierno"
+                src={demoCards[0].imageUrl}
+                alt={m.home.previewAlt}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-light-inverse-surface via-light-inverse-surface/55 to-transparent" />
               <div className="absolute bottom-gutter-md left-gutter-md right-gutter-md flex items-end justify-between text-light-on-primary">
                 <div>
                   <span className="font-mono text-mono-sm text-light-on-primary">
-                    VISTA PREVIA · DÍA 1
+                    {m.home.previewLabel}
                   </span>
                   <h2 className="font-headline text-headline-md text-light-on-primary">
-                    Recoleta &amp; Palermo
+                    {previewDay.themeTitle}
                   </h2>
                 </div>
                 <span className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm tabular-nums">
-                  $292 / $320
+                  {previewBudgetLabel}
                 </span>
               </div>
             </div>
@@ -405,59 +426,44 @@ export function HomePage() {
                   <span className="material-symbols-outlined text-[15px] text-light-tertiary" aria-hidden="true">
                     ac_unit
                   </span>
-                  <span>8°C–15°C · Anochece 18:05</span>
+                  <span>{previewClimate}</span>
                 </span>
-                <span className="font-label text-label-sm text-success">EN PRESUPUESTO</span>
+                <span className="font-label text-label-sm text-success">{m.home.withinBudget}</span>
               </div>
 
               {/* Mini Timeline Preview */}
               <div className="flex flex-col gap-gutter-sm">
-                <div className="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low">
-                  <div className="flex items-center gap-gutter-sm">
-                    <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-                      10:00
-                    </span>
-                    <span className="font-label text-label-md text-light-on-surface">
-                      Cementerio de la Recoleta
-                    </span>
-                  </div>
-                  <span className="px-gutter-xs py-gutter-xs rounded-full bg-cat-outdoor-bg text-cat-outdoor font-label text-label-sm">
-                    ☀️ Sol
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low">
-                  <div className="flex items-center gap-gutter-sm">
-                    <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-                      14:15
-                    </span>
-                    <span className="font-label text-label-md text-light-on-surface">
-                      Jardín Japonés &amp; Rosedal
-                    </span>
-                  </div>
-                  <span className="px-gutter-xs py-gutter-xs rounded-full bg-cat-outdoor-bg text-cat-outdoor font-label text-label-sm">
-                    ☀️ 14°C
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low">
-                  <div className="flex items-center gap-gutter-sm">
-                    <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-                      16:45
-                    </span>
-                    <span className="font-label text-label-md text-light-on-surface">
-                      El Ateneo Grand Splendid
-                    </span>
-                  </div>
-                  <span className="px-gutter-xs py-gutter-xs rounded-full bg-cat-cafe-bg text-cat-cafe font-label text-label-sm">
-                    ☕ Refugio
-                  </span>
-                </div>
+                {PREVIEW_STOP_INDEXES.map((stopIdx, i) => {
+                  const stop = previewDay.stops[stopIdx];
+                  if (!stop) return null;
+                  return (
+                    <div
+                      key={stop.id}
+                      className="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low"
+                    >
+                      <div className="flex items-center gap-gutter-sm min-w-0">
+                        <span className="font-mono text-mono-sm text-light-primary tabular-nums">
+                          {stop.startTime}
+                        </span>
+                        <span className="font-label text-label-md text-light-on-surface truncate">
+                          {stop.placeName}
+                        </span>
+                      </div>
+                      <span
+                        className={`px-gutter-xs py-gutter-xs rounded-full font-label text-label-sm shrink-0 ${PREVIEW_BADGE_CLASSES[i]}`}
+                      >
+                        {m.home.previewBadges[i]}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
               <Link
-                to="/trip/buenos-aires-invierno"
+                to={`/trip/${previewTrip.slug}`}
                 className="w-full py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary text-center font-label text-label-md text-light-primary transition-colors duration-state-change"
               >
-                Abrir itinerario interactivo completo →
+                {m.home.openFullTrip}
               </Link>
             </div>
           </div>
@@ -473,10 +479,10 @@ export function HomePage() {
             </span>
             <div>
               <h3 className="font-title text-title-md text-light-on-surface">
-                Horario solar inteligente
+                {m.home.props[0].title}
               </h3>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Actividades al aire libre en horas de luz y cafés o museos al caer la tarde.
+                {m.home.props[0].text}
               </p>
             </div>
           </div>
@@ -488,10 +494,10 @@ export function HomePage() {
             </span>
             <div>
               <h3 className="font-title text-title-md text-light-on-surface">
-                Barrios sin desvíos
+                {m.home.props[1].title}
               </h3>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Agrupación geográfica con tiempos reales a pie o en transporte entre cada parada.
+                {m.home.props[1].text}
               </p>
             </div>
           </div>
@@ -503,10 +509,10 @@ export function HomePage() {
             </span>
             <div>
               <h3 className="font-title text-title-md text-light-on-surface">
-                Ajuste de presupuesto en 1 clic
+                {m.home.props[2].title}
               </h3>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Intercambia paradas costosas por alternativas locales cercanas al instante.
+                {m.home.props[2].text}
               </p>
             </div>
           </div>
@@ -517,29 +523,33 @@ export function HomePage() {
           <div className="flex items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
             <div>
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
-                Itinerarios de demostración
+                {m.home.demosTitle}
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Explora rutas completas con coordenadas reales, tiempos de traslado y alternativas de presupuesto.
+                {m.home.demosText}
               </p>
             </div>
             <span className="font-mono text-mono-sm text-light-on-surface-variant shrink-0">
-              3 RUTAS LISTAS
+              {m.home.demosCount(demoCards.length)}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-gutter-lg">
-            {DEMO_CARDS.map((card) => (
+            {demoCards.map((card) => (
               <Link
                 key={card.slug}
                 to={`/trip/${card.slug}`}
                 className="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col hover:border-light-primary transition-colors duration-state-change card-lift"
               >
-                <div className="relative">
+                <div className="relative bg-gradient-to-br from-light-secondary-container via-light-surface-container to-light-surface-container-high">
                   <img
                     src={card.imageUrl}
                     alt={card.imageAlt}
+                    loading="lazy"
                     className="w-full h-44 object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                   />
                   <span
                     className={`absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest font-label text-label-sm ${
@@ -568,7 +578,7 @@ export function HomePage() {
                       {card.climateMeta}
                     </span>
                     <span className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary">
-                      <span>Abrir ruta</span>
+                      <span>{m.home.openRoute}</span>
                       <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                         arrow_forward
                       </span>

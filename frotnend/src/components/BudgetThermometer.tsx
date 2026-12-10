@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import { formatUsd } from '../lib/tripUtils';
 
 interface BudgetThermometerProps {
@@ -11,6 +12,7 @@ export function BudgetThermometer({
   targetUsd,
   compact = false,
 }: BudgetThermometerProps) {
+  const { m } = useI18n();
   const safeTarget = targetUsd > 0 ? targetUsd : Math.max(totalUsd, 1);
   const pct = Math.min(100, Math.round((totalUsd / safeTarget) * 100));
 
@@ -33,7 +35,7 @@ export function BudgetThermometer({
     <div className={`flex flex-col gap-gutter-xs ${compact ? 'w-full' : 'min-w-[240px]'}`}>
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-label text-label-sm text-light-on-surface-variant">
-          PRESUPUESTO EN VIVO
+          {m.budget.live}
         </span>
         <span
           className={`font-mono ${compact ? 'text-mono-sm' : 'text-mono-md'} tabular-nums ${textColor}`}

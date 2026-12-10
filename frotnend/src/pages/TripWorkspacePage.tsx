@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BudgetThermometer } from '../components/BudgetThermometer';
 import { InteractiveMap } from '../components/InteractiveMap';
+import { LanguageToggle } from '../components/LanguageToggle';
 import { StopCard } from '../components/StopCard';
+import { getDemoTripForSlug, localizeDemoTrip } from '../data/demoLocale';
+import { useI18n } from '../i18n/I18nProvider';
 import {
   getTripBySlugApi,
   isBackendConnected,
@@ -16,6 +19,7 @@ import {
   formatUsd,
   optimizePlanBudget,
   removeStopFromPlan,
+  sanitizeDays,
 } from '../lib/tripUtils';
 import type { TripPlan } from '../types/trip';
 
@@ -26,6 +30,8 @@ interface LocationState {
 export function TripWorkspacePage() {
   const { slug = 'preview' } = useParams<{ slug: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { lang, m } = useI18n();
   const statePlan = (location.state as LocationState | null)?.plan;
 
   const [originalPlan, setOriginalPlan] = useState<TripPlan | null>(null);
@@ -38,12 +44,37 @@ export function TripWorkspacePage() {
   const [savedBannerUsd, setSavedBannerUsd] = useState<number>(0);
   const [shareStatus, setShareStatus] = useState<'idle' | 'saving' | 'copied'>('idle');
   const [shareError, setShareError] = useState<string | null>(null);
+  const [shareNotice, setShareNotice] = useState<{
+    url: string;
+    copied: boolean;
+    localOnly: boolean;
+  } | null>(
+    null,
+  );
+
+  // El plan en pantalla, para no recargar cuando solo cambia el slug tras guardar.
+  const planRef = useRef<TripPlan | null>(null);
+  planRef.current = plan;
+  const shareTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(shareTimerRef.current), []);
+
+  // Las demos (y sus variantes) se re-traducen al cambiar de idioma sin perder
+  // las ediciones; los viajes generados quedan en el idioma en que se crearon.
+  useEffect(() => {
+    setPlan((current) => (current ? localizeDemoTrip(current, lang) : current));
+    setOriginalPlan((current) => (current ? localizeDemoTrip(current, lang) : current));
+  }, [lang]);
 
   useEffect(() => {
+    // Al guardar una variante se navega a su nuevo slug: el plan ya está cargado.
+    if (planRef.current?.slug === slug) return;
+
     let cancelled = false;
     async function load() {
       setLoading(true);
       setShareError(null);
+      setShareNotice(null);
       setSavedBannerUsd(0);
 
       let loaded: TripPlan | null = null;
@@ -56,7 +87,9 @@ export function TripWorkspacePage() {
       if (cancelled) return;
       if (loaded) {
         const cloned = structuredClone(loaded);
-        if (!Array.isArray(cloned.days) || cloned.days.length === 0) {
+        cloned.days = sanitizeDays(cloned.days);
+        cloned.packingTips = Array.isArray(cloned.packingTips) ? cloned.packingTips : [];
+        if (cloned.days.length === 0) {
           setPlan(null);
           setOriginalPlan(null);
           setLoading(false);
@@ -89,10 +122,10 @@ export function TripWorkspacePage() {
             explore
           </span>
           <p className="font-title text-title-lg text-light-on-surface">
-            Cargando itinerario...
+            {m.trip.loadingTitle}
           </p>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Preparando paradas, horarios y mapa sincronizado.
+            {m.trip.loadingText}
           </p>
         </div>
       </div>
@@ -107,16 +140,16 @@ export function TripWorkspacePage() {
             map
           </span>
           <h1 className="font-headline text-headline-lg text-light-on-surface">
-            Itinerario no encontrado
+            {m.trip.notFoundTitle}
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant">
-            No encontramos un viaje guardado con el identificador <code className="font-mono">{slug}</code>.
+            {m.trip.notFoundText} <code className="font-mono">{slug}</code>.
           </p>
           <Link
             to="/"
             className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"
           >
-            Volver al buscador
+            {m.trip.backToSearch}
           </Link>
         </div>
       </div>
@@ -175,31 +208,49 @@ export function TripWorkspacePage() {
     if (!plan) return;
     setShareStatus('saving');
     setShareError(null);
+    setShareNotice(null);
     try {
       const saved = await saveTripApi(plan);
       setPlan(saved);
-      const url = `${window.location.origin}/trip/${saved.slug}`;
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
+      if (saved.slug !== slug) {
+        // Variante editada: la URL actual debe apuntar al viaje recién guardado.
+        planRef.current = saved;
+        navigate(`/trip/${saved.slug}`, { replace: true, state: { plan: saved } });
       }
+      const url = `${window.location.origin}/trip/${saved.slug}`;
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch {
+        // Sin permiso de portapapeles (o contexto no seguro): se muestra la URL.
+      }
+      setShareNotice({
+        url,
+        copied,
+        localOnly: !isBackendConnected() && !getDemoTripForSlug(saved.slug),
+      });
       setShareStatus('copied');
-      window.setTimeout(() => setShareStatus('idle'), 2500);
+      window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = window.setTimeout(() => setShareStatus('idle'), 2500);
     } catch (err) {
       setShareStatus('idle');
       setShareError(
-        err instanceof Error ? err.message : 'No se pudo guardar el itinerario.',
+        err instanceof Error ? err.message : m.trip.saveError,
       );
     }
   }
 
   const shareLabel =
     shareStatus === 'saving'
-      ? 'Guardando...'
+      ? m.trip.saving
       : shareStatus === 'copied'
         ? isBackendConnected()
-          ? 'Guardado y URL copiada ✓'
-          : 'URL copiada ✓'
-        : 'Compartir Itinerario';
+          ? m.trip.saved
+          : m.trip.linkReady
+        : m.trip.share;
 
   return (
     <div className="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
@@ -211,7 +262,7 @@ export function TripWorkspacePage() {
             <div className="flex items-center gap-gutter-sm md:gap-gutter-md min-w-0">
               <Link
                 to="/"
-                aria-label="Volver al buscador"
+                aria-label={m.trip.backToSearch}
                 className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface hover:border-light-primary transition-colors duration-state-change shrink-0"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -224,8 +275,7 @@ export function TripWorkspacePage() {
                     {plan.destination}
                   </h1>
                   <span className="hidden sm:inline font-body text-body-sm text-light-on-surface-variant shrink-0">
-                    {plan.country} · {plan.days.length}{' '}
-                    {plan.days.length === 1 ? 'día' : 'días'}
+                    {plan.country} · {plan.days.length} {m.common.days(plan.days.length)}
                   </span>
                 </div>
                 <div className="inline-flex items-center gap-gutter-xs text-light-tertiary min-w-0">
@@ -258,8 +308,8 @@ export function TripWorkspacePage() {
                     auto_awesome
                   </span>
                   <span className="font-label text-label-md md:text-label-lg">
-                    <span className="hidden sm:inline">Optimizar Presupuesto</span>
-                    <span className="sm:hidden">Optimizar</span>
+                    <span className="hidden sm:inline">{m.trip.optimize}</span>
+                    <span className="sm:hidden">{m.trip.optimizeShort}</span>
                   </span>
                 </button>
 
@@ -267,7 +317,7 @@ export function TripWorkspacePage() {
                   type="button"
                   disabled={shareStatus === 'saving'}
                   onClick={handleShareTrip}
-                  aria-label="Compartir itinerario"
+                  aria-label={m.trip.shareAria}
                   className="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change"
                 >
                   <span className="material-symbols-outlined text-[16px] md:text-[18px]" aria-hidden="true">
@@ -277,6 +327,8 @@ export function TripWorkspacePage() {
                     {shareLabel}
                   </span>
                 </button>
+
+                <LanguageToggle />
               </div>
             </div>
           </div>
@@ -293,7 +345,7 @@ export function TripWorkspacePage() {
           {/* Mobile View Tabs: Timeline / Mapa */}
           <div
             role="tablist"
-            aria-label="Vista móvil"
+            aria-label={m.trip.mobileViews}
             className="grid lg:hidden grid-cols-2 p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant"
           >
             <button
@@ -310,7 +362,7 @@ export function TripWorkspacePage() {
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 timeline
               </span>
-              <span>Timeline</span>
+              <span>{m.trip.timeline}</span>
             </button>
             <button
               type="button"
@@ -326,7 +378,7 @@ export function TripWorkspacePage() {
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                 map
               </span>
-              <span>Mapa</span>
+              <span>{m.trip.map}</span>
             </button>
           </div>
         </div>
@@ -334,18 +386,55 @@ export function TripWorkspacePage() {
 
       {/* Main 60/40 Split Workspace */}
       <main className="flex-1 w-full max-w-[1280px] mx-auto px-gutter-md md:px-gutter-lg py-gutter-md md:py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        {(shareError || shareNotice) && (
+          <div className="lg:col-span-12 flex flex-col gap-gutter-sm" aria-live="polite">
+            {shareError && (
+              <div
+                role="alert"
+                className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-sm font-body text-body-md"
+              >
+                {shareError}
+              </div>
+            )}
+            {shareNotice && (
+              <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div className="flex items-center gap-gutter-sm min-w-0">
+                  <span className="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">
+                    link
+                  </span>
+                  <span className="font-body text-body-md text-light-on-surface">
+                    {shareNotice.copied ? m.trip.linkCopied : m.trip.copyLink}
+                  </span>
+                  <a
+                    href={shareNotice.url}
+                    className="font-mono text-mono-sm text-light-primary underline truncate"
+                  >
+                    {shareNotice.url}
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShareNotice(null)}
+                  className="font-label text-label-md underline shrink-0"
+                >
+                  {m.common.close}
+                </button>
+              </div>
+            )}
+            {shareNotice?.localOnly && (
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                {m.trip.localOnlyLink}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Left Column (60% -> 7 cols): Vertical Timeline */}
         <section
           className={`lg:col-span-7 flex-col gap-gutter-lg ${
             mobileView === 'timeline' ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          {shareError && (
-            <div className="rounded-lg bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-sm font-body text-body-md">
-              {shareError}
-            </div>
-          )}
-
           {savedBannerUsd > 0 && (
             <div className="rounded-lg bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
               <div className="flex items-center gap-gutter-sm">
@@ -353,7 +442,7 @@ export function TripWorkspacePage() {
                   check_circle
                 </span>
                 <span className="font-body text-body-md">
-                  Ahorraste {formatUsd(savedBannerUsd)} USD cambiando paradas por alternativas económicas cercanas.
+                  {m.trip.savedBanner(formatUsd(savedBannerUsd))}
                 </span>
               </div>
               <button
@@ -361,7 +450,7 @@ export function TripWorkspacePage() {
                 onClick={handleReset}
                 className="font-label text-label-md underline shrink-0"
               >
-                Restaurar original
+                {m.trip.restoreOriginal}
               </button>
             </div>
           )}
@@ -371,7 +460,7 @@ export function TripWorkspacePage() {
             <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div
                 role="tablist"
-                aria-label="Días del itinerario"
+                aria-label={m.trip.tripDays}
                 className="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant"
               >
                 {plan.days.map((d) => {
@@ -389,14 +478,14 @@ export function TripWorkspacePage() {
                           : 'text-light-on-surface-variant hover:text-light-on-surface'
                       }`}
                     >
-                      Día {d.dayNumber}
+                      {m.common.day} {d.dayNumber}
                     </button>
                   );
                 })}
               </div>
 
               <span className="font-mono text-mono-md text-light-primary tabular-nums">
-                Día: {formatUsd(dayCost)} USD
+                {m.trip.dayCost(formatUsd(dayCost))}
               </span>
             </div>
 
@@ -419,14 +508,14 @@ export function TripWorkspacePage() {
                     <span className="material-symbols-outlined text-[15px] text-warning" aria-hidden="true">
                       luggage
                     </span>
-                    <span>Equipaje:</span>
+                    <span>{m.trip.packing}</span>
                   </span>
                   <span className="font-body text-body-sm text-light-on-surface-variant">
                     {plan.packingTips.join(' · ')}
                   </span>
                 </div>
                 <span className="px-gutter-sm py-gutter-xs rounded-full bg-cat-outdoor-bg text-cat-outdoor font-label text-label-sm">
-                  Moneda local: {plan.currencyCode}
+                  {m.trip.localCurrency(plan.currencyCode)}
                 </span>
               </div>
             )}
@@ -437,7 +526,7 @@ export function TripWorkspacePage() {
             {currentDay.stops.length === 0 ? (
               <div className="rounded-lg border border-light-outline-variant p-gutter-lg text-center flex flex-col gap-gutter-sm">
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  No quedan paradas en este día.
+                  {m.trip.emptyDay}
                 </p>
                 {originalPlan && (
                   <button
@@ -445,7 +534,7 @@ export function TripWorkspacePage() {
                     onClick={handleReset}
                     className="font-label text-label-md text-light-primary underline"
                   >
-                    Restaurar itinerario original
+                    {m.trip.restoreTrip}
                   </button>
                 )}
               </div>

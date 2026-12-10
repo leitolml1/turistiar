@@ -3,7 +3,8 @@ import { defineFunction } from '@aws-amplify/backend';
 export const generateTripFunction = defineFunction({
   name: 'generate-trip',
   entry: './handler.ts',
-  runtime: 20,
+  // Node 20 llegó a fin de soporte en Lambda (abril 2026)
+  runtime: 22,
   // Bedrock + búsqueda de imágenes en paralelo (Promise.all)
   timeoutSeconds: 30,
   memoryMB: 512,

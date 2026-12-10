@@ -1,3 +1,4 @@
+import { getMessages, type Lang } from '../i18n/messages';
 import type {
   Category,
   Suitability,
@@ -54,6 +55,8 @@ export function applyStopSwap(
           placeName: stop.budgetAlternative.name,
           estimatedCostUsd: stop.budgetAlternative.estimatedCostUsd,
           description: stop.budgetAlternative.reason || stop.description,
+          // La foto era del lugar original: no corresponde a la alternativa
+          imageUrl: null,
           swapped: true,
         };
       }),
@@ -84,6 +87,7 @@ export function optimizePlanBudget(plan: TripPlan): {
         placeName: stop.budgetAlternative.name,
         estimatedCostUsd: stop.budgetAlternative.estimatedCostUsd,
         description: stop.budgetAlternative.reason || stop.description,
+        imageUrl: null,
         swapped: true,
       };
     }),
@@ -186,34 +190,34 @@ export function projectCoordinatesToMap(
   });
 }
 
-export function getCategoryMeta(category: Category): {
+export function getCategoryMeta(category: Category, lang: Lang = 'es'): {
   label: string;
   bgClass: string;
   textClass: string;
 } {
   switch (category) {
     case 'CULTURE':
-      return { label: 'Cultura', bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture' };
+      return { label: getMessages(lang).categories.CULTURE, bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture' };
     case 'FOOD':
-      return { label: 'Gastronomía', bgClass: 'bg-cat-food-bg', textClass: 'text-cat-food' };
+      return { label: getMessages(lang).categories.FOOD, bgClass: 'bg-cat-food-bg', textClass: 'text-cat-food' };
     case 'OUTDOOR':
-      return { label: 'Aire libre', bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor' };
+      return { label: getMessages(lang).categories.OUTDOOR, bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor' };
     case 'NIGHTLIFE':
-      return { label: 'Nocturno', bgClass: 'bg-cat-nightlife-bg', textClass: 'text-cat-nightlife' };
+      return { label: getMessages(lang).categories.NIGHTLIFE, bgClass: 'bg-cat-nightlife-bg', textClass: 'text-cat-nightlife' };
     case 'CAFE_BREAK':
-      return { label: 'Café notable', bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe' };
+      return { label: getMessages(lang).categories.CAFE_BREAK, bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe' };
     case 'INDOOR':
-      return { label: 'Interior', bgClass: 'bg-cat-transit-bg', textClass: 'text-cat-transit' };
+      return { label: getMessages(lang).categories.INDOOR, bgClass: 'bg-cat-transit-bg', textClass: 'text-cat-transit' };
     case 'SHOPPING':
-      return { label: 'Compras', bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe' };
+      return { label: getMessages(lang).categories.SHOPPING, bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe' };
     case 'RELAX':
-      return { label: 'Relax', bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor' };
+      return { label: getMessages(lang).categories.RELAX, bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor' };
     default:
-      return { label: 'Actividad', bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture' };
+      return { label: getMessages(lang).categories.fallback, bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture' };
   }
 }
 
-export function getSuitabilityMeta(suitability: Suitability): {
+export function getSuitabilityMeta(suitability: Suitability, lang: Lang = 'es'): {
   icon: string;
   label: string;
   badgeClass: string;
@@ -222,26 +226,26 @@ export function getSuitabilityMeta(suitability: Suitability): {
     case 'SUNLIGHT_OPTIMAL':
       return {
         icon: 'wb_sunny',
-        label: 'Aprovecha luz solar',
+        label: getMessages(lang).suitability.SUNLIGHT_OPTIMAL,
         badgeClass: 'bg-cat-outdoor-bg text-cat-outdoor',
       };
     case 'INDOOR_SHELTER':
     case 'INDOOR_COZY':
       return {
         icon: 'local_cafe',
-        label: 'Refugio interior',
+        label: getMessages(lang).suitability.INDOOR_SHELTER,
         badgeClass: 'bg-cat-cafe-bg text-cat-cafe',
       };
     case 'EVENING_ATMOSPHERE':
       return {
         icon: 'nights_stay',
-        label: 'Ambiente nocturno',
+        label: getMessages(lang).suitability.EVENING_ATMOSPHERE,
         badgeClass: 'bg-cat-nightlife-bg text-cat-nightlife',
       };
     case 'WEATHER_SENSITIVE':
       return {
         icon: 'partly_cloudy_day',
-        label: 'Depende del clima',
+        label: getMessages(lang).suitability.WEATHER_SENSITIVE,
         badgeClass: 'bg-warning-container text-on-warning-container',
       };
     case 'ANY_WEATHER':
@@ -249,40 +253,150 @@ export function getSuitabilityMeta(suitability: Suitability): {
     default:
       return {
         icon: 'museum',
-        label: 'Todo clima',
+        label: getMessages(lang).suitability.ANY_WEATHER,
         badgeClass: 'bg-cat-transit-bg text-cat-transit',
       };
   }
 }
 
-export function getTransitMeta(mode: TransitMode): {
+export function getTransitMeta(mode: TransitMode, lang: Lang = 'es'): {
   icon: string;
   label: string;
 } {
   switch (mode) {
     case 'WALK':
-      return { icon: 'directions_walk', label: 'caminando' };
+      return { icon: 'directions_walk', label: getMessages(lang).transit.WALK };
     case 'TRANSIT':
     case 'SUBWAY':
-      return { icon: 'directions_subway', label: 'transporte público' };
+      return { icon: 'directions_subway', label: getMessages(lang).transit.TRANSIT };
     case 'TAXI':
-      return { icon: 'local_taxi', label: 'taxi' };
+      return { icon: 'local_taxi', label: getMessages(lang).transit.TAXI };
     case 'DRIVE':
-      return { icon: 'directions_car', label: 'auto' };
+      return { icon: 'directions_car', label: getMessages(lang).transit.DRIVE };
     default:
-      return { icon: 'directions_walk', label: 'traslado' };
+      return { icon: 'directions_walk', label: getMessages(lang).transit.fallback };
   }
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const finiteOr = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+
+const stringOr = (v: unknown, fallback = ''): string =>
+  typeof v === 'string' ? v : fallback;
+
+function sanitizeStop(raw: unknown, dayNumber: number, index: number): TripStop | null {
+  if (!isRecord(raw)) return null;
+  const placeName = stringOr(raw.placeName).trim();
+  if (!placeName) return null;
+
+  const coords = raw.coordinates;
+  const lat = isRecord(coords) ? finiteOr(coords.lat, NaN) : NaN;
+  const lng = isRecord(coords) ? finiteOr(coords.lng, NaN) : NaN;
+  const coordinates = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+
+  const transit = raw.transitFromPrevious;
+  const alt = raw.budgetAlternative;
+  const altName = isRecord(alt) ? stringOr(alt.name).trim() : '';
+
+  return {
+    id: stringOr(raw.id) || `stop-${dayNumber}-${index + 1}`,
+    startTime: stringOr(raw.startTime),
+    endTime: stringOr(raw.endTime),
+    placeName,
+    neighborhood: stringOr(raw.neighborhood),
+    description: stringOr(raw.description),
+    category: stringOr(raw.category, 'OUTDOOR') as Category,
+    weatherSuitability: stringOr(raw.weatherSuitability, 'ANY_WEATHER') as Suitability,
+    estimatedCostUsd: Math.max(0, finiteOr(raw.estimatedCostUsd, 0)),
+    transitFromPrevious:
+      index > 0 && isRecord(transit)
+        ? {
+            mode: stringOr(transit.mode, 'WALK') as TransitMode,
+            durationMinutes: Math.max(0, finiteOr(transit.durationMinutes, 0)),
+            estimatedCostUsd: Math.max(0, finiteOr(transit.estimatedCostUsd, 0)),
+          }
+        : null,
+    coordinates,
+    coordinatesSource: coordinates
+      ? raw.coordinatesSource === 'location-service'
+        ? 'location-service'
+        : 'model'
+      : null,
+    budgetAlternative:
+      isRecord(alt) && altName
+        ? {
+            name: altName,
+            estimatedCostUsd: Math.max(0, finiteOr(alt.estimatedCostUsd, 0)),
+            reason: stringOr(alt.reason),
+          }
+        : null,
+    imageUrl: stringOr(raw.imageUrl) || null,
+    ...(raw.swapped === true ? { swapped: true } : {}),
+  };
+}
+
+/**
+ * Normaliza días que vienen de fuentes no confiables (DynamoDB, localStorage,
+ * versiones viejas del esquema) para que la UI nunca reciba campos faltantes.
+ */
+export function sanitizeDays(raw: unknown): TripDay[] {
+  if (!Array.isArray(raw)) return [];
+  const days: TripDay[] = [];
+  for (const rawDay of raw) {
+    if (!isRecord(rawDay) || !Array.isArray(rawDay.stops)) continue;
+    const dayNumber = Math.max(1, Math.round(finiteOr(rawDay.dayNumber, days.length + 1)));
+    const stops = rawDay.stops
+      .map((stop, idx) => sanitizeStop(stop, dayNumber, idx))
+      .filter((stop): stop is TripStop => stop !== null)
+      .map((stop, idx) => (idx === 0 ? { ...stop, transitFromPrevious: null } : stop));
+    if (stops.length === 0) continue;
+    days.push({
+      dayNumber,
+      themeTitle: stringOr(rawDay.themeTitle) || `Día ${dayNumber}`,
+      weatherNote: stringOr(rawDay.weatherNote),
+      stops,
+    });
+  }
+  return days;
+}
+
 export function parseDaysJson(daysJson: unknown): TripDay[] {
-  if (Array.isArray(daysJson)) return daysJson as TripDay[];
   if (typeof daysJson === 'string') {
     try {
-      const parsed = JSON.parse(daysJson);
-      return Array.isArray(parsed) ? (parsed as TripDay[]) : [];
+      return sanitizeDays(JSON.parse(daysJson));
     } catch {
       return [];
     }
   }
-  return [];
+  return sanitizeDays(daysJson);
+}
+
+/** Huella de las paradas para saber si un itinerario fue editado. */
+export function tripFingerprint(days: TripDay[]): string {
+  return days
+    .map(
+      (day) =>
+        `${day.dayNumber}:` +
+        day.stops
+          // Sin textos: la misma demo en otro idioma no cuenta como editada.
+          .map((stop) => `${stop.id}|${stop.swapped ? 1 : 0}|${round2(stop.estimatedCostUsd)}`)
+          .join(','),
+    )
+    .join(';');
+}
+
+/** Nuevo slug para guardar una variante editada sin pisar el original. */
+export function createVariantSlug(slug: string): string {
+  const base = slug.replace(/-[0-9a-f]{6}$/, '').slice(0, 40).replace(/-+$/, '') || 'viaje';
+  const bytes = new Uint8Array(3);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  const suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${base}-${suffix}`;
 }

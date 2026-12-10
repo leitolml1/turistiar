@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/I18nProvider';
 import {
   formatUsd,
   getCategoryMeta,
@@ -23,10 +24,11 @@ export function StopCard({
   onSwap,
   onRemove,
 }: StopCardProps) {
-  const cat = getCategoryMeta(stop.category);
-  const weather = getSuitabilityMeta(stop.weatherSuitability);
+  const { lang, m } = useI18n();
+  const cat = getCategoryMeta(stop.category, lang);
+  const weather = getSuitabilityMeta(stop.weatherSuitability, lang);
   const transit = stop.transitFromPrevious;
-  const transitMeta = transit ? getTransitMeta(transit.mode) : null;
+  const transitMeta = transit ? getTransitMeta(transit.mode, lang) : null;
 
   return (
     <div className="anim-stop">
@@ -38,7 +40,7 @@ export function StopCard({
               {transitMeta.icon}
             </span>
             <span>
-              {transit.durationMinutes} min {transitMeta.label}
+              {m.stop.transit(transit.durationMinutes, transitMeta.label)}
               {transit.estimatedCostUsd > 0
                 ? ` · ${formatUsd(transit.estimatedCostUsd)}`
                 : ''}
@@ -118,6 +120,9 @@ export function StopCard({
                   alt={stop.placeName}
                   loading="lazy"
                   className="w-14 h-14 rounded-md object-cover border border-light-outline-variant hidden sm:block"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
                 />
               )}
               <span className="hidden md:inline font-mono text-mono-md text-light-on-surface tabular-nums">
@@ -146,13 +151,15 @@ export function StopCard({
                   swap_horiz
                 </span>
                 <span>
-                  Cambiar por {stop.budgetAlternative.name.split('(')[0].trim()} (
-                  {formatUsd(stop.budgetAlternative.estimatedCostUsd)})
+                  {m.stop.swapFor(
+                    stop.budgetAlternative.name.split('(')[0].trim(),
+                    formatUsd(stop.budgetAlternative.estimatedCostUsd),
+                  )}
                 </span>
               </button>
             ) : (
               <span className="font-label text-label-sm text-light-on-surface-variant">
-                {stop.swapped ? '✓ Opción económica aplicada' : 'Tarifa base'}
+                {stop.swapped ? m.stop.swapped : m.stop.baseFare}
               </span>
             )}
 
@@ -162,7 +169,7 @@ export function StopCard({
                 e.stopPropagation();
                 onRemove(stop.id);
               }}
-              aria-label="Eliminar parada"
+              aria-label={m.stop.remove}
               className="text-light-on-surface-variant hover:text-light-error transition-colors duration-state-change"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">

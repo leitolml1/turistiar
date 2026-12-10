@@ -46,6 +46,8 @@ const schema = a.schema({
       prompt: a.string().required(),
       daysCount: a.integer(),
       budgetUsd: a.float(),
+      // 'es' | 'en': idioma de los textos del itinerario y de los errores
+      language: a.string(),
     })
     .returns(a.json().required())
     .handler(a.handler.function(generateTripFunction))

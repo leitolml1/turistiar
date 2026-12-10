@@ -1,17 +1,22 @@
 import { Amplify } from 'aws-amplify';
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../../amplify/data/resource';
-import { DEMO_TRIPS } from '../data/demos';
+import { getDemoTripForSlug } from '../data/demoLocale';
+import { getCurrentLang, getMessages } from '../i18n/messages';
 import type { SavedTripSummary, TripPlan } from '../types/trip';
 import {
   getActivePreviewTrip,
   getClientId,
-  getDemoTrip,
   readLocalTrips,
   setActivePreviewTrip,
   writeLocalTrip,
 } from './tripStorage';
-import { calculateTripTotal, parseDaysJson } from './tripUtils';
+import {
+  calculateTripTotal,
+  createVariantSlug,
+  parseDaysJson,
+  tripFingerprint,
+} from './tripUtils';
 
 const outputsModules = import.meta.glob<{ default: Record<string, unknown> }>(
   ['../../../amplify_outputs.json', '../../amplify_outputs.json'],
@@ -32,9 +37,7 @@ export function isBackendConnected(): boolean {
 
 function getClient() {
   if (!configured) {
-    throw new Error(
-      'Falta amplify_outputs.json en la raíz del proyecto. Ejecuta `npx ampx sandbox` para conectar el backend AWS.',
-    );
+    throw new Error(getMessages().api.missingOutputs);
   }
   return generateClient<Schema>();
 }
@@ -49,14 +52,15 @@ export async function generateTripPlanApi(input: {
     prompt: input.prompt,
     daysCount: input.daysCount ?? undefined,
     budgetUsd: input.budgetUsd ?? undefined,
+    language: getCurrentLang(),
   });
 
   if (response.errors?.length) {
-    throw new Error(response.errors[0].message || 'No se pudo generar el itinerario.');
+    throw new Error(response.errors[0].message || getMessages().api.generateFailed);
   }
 
   if (!response.data) {
-    throw new Error('El servidor devolvió una respuesta vacía.');
+    throw new Error(getMessages().api.emptyResponse);
   }
 
   const parsed =
@@ -69,44 +73,66 @@ export async function generateTripPlanApi(input: {
   return parsed;
 }
 
+/**
+ * Guarda el itinerario para compartirlo y devuelve el plan con el slug final.
+ *
+ * Los registros no se pueden actualizar (solo read/create), así que si el plan
+ * fue editado respecto de lo ya guardado —o es una demo— se guarda como una
+ * variante con slug nuevo. Así nadie pisa el viaje original ni las demos.
+ */
 export async function saveTripApi(plan: TripPlan): Promise<TripPlan> {
-  writeLocalTrip(plan);
+  const fingerprint = tripFingerprint(plan.days);
+  const demo = getDemoTripForSlug(plan.slug);
+
+  let target: TripPlan = plan;
+  if (demo) {
+    // Demo sin cambios: su URL ya funciona para cualquiera.
+    if (tripFingerprint(demo.days) === fingerprint) return plan;
+    target = { ...plan, slug: createVariantSlug(plan.slug), savedRecordId: undefined };
+  }
+
   if (!configured) {
-    return plan;
+    writeLocalTrip(target);
+    setActivePreviewTrip(target);
+    return target;
   }
 
   const client = getClient();
 
-  // Evita duplicar si el slug ya está guardado en DynamoDB
-  const existing = await client.models.Trip.listTripBySlug({ slug: plan.slug });
-  const existingItem = existing.data?.[0];
-  if (existingItem) {
-    const updated: TripPlan = { ...plan, savedRecordId: existingItem.id };
-    writeLocalTrip(updated);
-    return updated;
+  if (!demo) {
+    const existing = await client.models.Trip.listTripBySlug({ slug: plan.slug });
+    const existingItem = existing.data?.[0];
+    if (existingItem) {
+      if (tripFingerprint(parseDaysJson(existingItem.daysJson)) === fingerprint) {
+        const unchanged: TripPlan = { ...plan, savedRecordId: existingItem.id };
+        writeLocalTrip(unchanged);
+        return unchanged;
+      }
+      target = { ...plan, slug: createVariantSlug(plan.slug), savedRecordId: undefined };
+    }
   }
 
   const created = await client.models.Trip.create({
-    slug: plan.slug,
+    slug: target.slug,
     clientId: getClientId(),
-    userPrompt: plan.userPrompt,
-    destination: plan.destination,
-    country: plan.country,
-    seasonContext: plan.seasonContext,
-    targetBudgetUsd: plan.targetBudgetUsd,
-    estimatedTotalUsd: calculateTripTotal(plan),
-    currencyCode: plan.currencyCode || 'USD',
-    daysJson: JSON.stringify(plan.days),
-    packingTips: plan.packingTips,
+    userPrompt: target.userPrompt,
+    destination: target.destination,
+    country: target.country,
+    seasonContext: target.seasonContext,
+    targetBudgetUsd: target.targetBudgetUsd,
+    estimatedTotalUsd: calculateTripTotal(target),
+    currencyCode: target.currencyCode || 'USD',
+    daysJson: JSON.stringify(target.days),
+    packingTips: target.packingTips,
     isPublic: true,
   });
 
   if (created.errors?.length) {
-    throw new Error(created.errors[0].message || 'Error al guardar el itinerario en DynamoDB.');
+    throw new Error(created.errors[0].message || getMessages().api.saveFailed);
   }
 
   const saved: TripPlan = {
-    ...plan,
+    ...target,
     savedRecordId: created.data?.id,
   };
   writeLocalTrip(saved);
@@ -116,8 +142,12 @@ export async function saveTripApi(plan: TripPlan): Promise<TripPlan> {
 
 export async function getTripBySlugApi(slug: string): Promise<TripPlan | null> {
   if (slug === 'preview') {
-    return getActivePreviewTrip() ?? DEMO_TRIPS[0];
+    return getActivePreviewTrip() ?? getDemoTripForSlug('buenos-aires-invierno');
   }
+
+  // Las demos son estáticas: ningún registro en la nube puede reemplazarlas.
+  const demo = getDemoTripForSlug(slug);
+  if (demo) return demo;
 
   if (configured) {
     try {
@@ -144,10 +174,7 @@ export async function getTripBySlugApi(slug: string): Promise<TripPlan | null> {
     }
   }
 
-  const localMatch = readLocalTrips().find((t) => t.slug === slug);
-  if (localMatch) return localMatch;
-
-  return getDemoTrip(slug);
+  return readLocalTrips().find((t) => t.slug === slug) ?? null;
 }
 
 export async function listSavedTripsApi(): Promise<SavedTripSummary[]> {

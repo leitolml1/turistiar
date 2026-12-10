@@ -4,6 +4,7 @@ import {
   asCoordinates,
   asNumber,
   asTime,
+  asTransitMode,
   createGenerateTripHandler,
   distanceKm,
   enrichStops,
@@ -12,6 +13,7 @@ import {
   normalizePlan,
   normalizeStop,
   parseDaysCount,
+  parseLanguage,
   refineCoordinates,
   slugify,
   type BedrockSender,
@@ -22,12 +24,14 @@ function makeEvent(args: {
   prompt: string;
   daysCount?: number | null;
   budgetUsd?: number | null;
+  language?: string | null;
 }) {
   return {
     arguments: {
       prompt: args.prompt,
       daysCount: args.daysCount ?? null,
       budgetUsd: args.budgetUsd ?? null,
+      language: args.language ?? null,
     },
   } as Parameters<ReturnType<typeof createGenerateTripHandler>>[0];
 }
@@ -170,7 +174,7 @@ describe('normalizeStop y normalizePlan', () => {
 
     assert.ok(second);
     assert.deepEqual(second.transitFromPrevious, {
-      mode: 'WALK',
+      mode: 'SUBWAY',
       durationMinutes: 15,
       estimatedCostUsd: 2.5,
     });
@@ -248,6 +252,42 @@ describe('normalizeStop y normalizePlan', () => {
     assert.equal(plan.currencyCode, 'USD');
     assert.deepEqual(plan.packingTips, ['Abrigo', 'Calzado cómodo']);
     assert.match(plan.slug, /^buenos-aires-[0-9a-f]{6}$/);
+  });
+
+  it('mapea alias de traslado y corrige horarios faltantes o invertidos', () => {
+    assert.equal(asTransitMode('bus'), 'TRANSIT');
+    assert.equal(asTransitMode('Metro'), 'SUBWAY');
+    assert.equal(asTransitMode('car'), 'DRIVE');
+    assert.equal(asTransitMode('public transit'), 'TRANSIT');
+    assert.equal(asTransitMode('teleport'), 'WALK');
+
+    const inverted = normalizeStop(
+      { placeName: 'Museo', startTime: '15:00', endTime: '14:00' },
+      1,
+      0,
+    )!;
+    assert.equal(inverted.startTime, '15:00');
+    assert.equal(inverted.endTime, '16:30');
+
+    const plan = normalizePlan(
+      {
+        destination: 'Madrid',
+        days: [
+          {
+            stops: [
+              { placeName: 'Prado', startTime: '10:00', endTime: '12:00' },
+              { placeName: 'Retiro' },
+              { placeName: 'Cena tardía', startTime: '23:00' },
+            ],
+          },
+        ],
+      },
+      { prompt: 'Madrid', budgetUsd: null },
+    );
+    const [, retiro, cena] = plan.days[0].stops;
+    assert.equal(retiro.startTime, '12:00');
+    assert.equal(retiro.endTime, '13:30');
+    assert.equal(cena.endTime, '23:59');
   });
 
   it('falla si no hay días o paradas válidas', () => {
@@ -586,5 +626,58 @@ describe('createGenerateTripHandler (integración)', () => {
     assert.equal(parsed.estimatedTotalUsd, 20.5);
     assert.equal(parsed.days[0].stops[0].startTime, '08:30');
     assert.equal(parsed.days[0].stops[0].imageUrl, 'https://img/kyoto.jpg');
+  });
+
+  it('genera en inglés: idioma en el mensaje, errores y textos de relleno', async () => {
+    assert.equal(parseLanguage('en'), 'en');
+    assert.equal(parseLanguage('en-US'), 'en');
+    assert.equal(parseLanguage('es'), 'es');
+    assert.equal(parseLanguage(null), 'es');
+    assert.equal(parseLanguage('fr'), 'es');
+
+    const shortHandler = createGenerateTripHandler({
+      bedrockClient: {
+        async send() {
+          throw new Error('no debería llamarse');
+        },
+      },
+    });
+    await assert.rejects(
+      () => shortHandler(makeEvent({ prompt: 'hi', language: 'en' }), {} as never, () => {}),
+      /more detail/,
+    );
+
+    let capturedUserText = '';
+    const handler = createGenerateTripHandler({
+      bedrockClient: {
+        async send(command) {
+          const msg = command.input.messages?.[0]?.content?.[0];
+          capturedUserText = msg && 'text' in msg && msg.text ? msg.text : '';
+          return {
+            stopReason: 'end_turn',
+            output: {
+              message: {
+                content: [{ text: JSON.stringify({ days: [{ stops: [{ placeName: 'Colosseum' }] }] }) }],
+              },
+            },
+          };
+        },
+      },
+      locationClient: null,
+      fetchFn: async () => new Response('{}', { status: 200 }),
+    });
+
+    const parsed = JSON.parse(
+      (await handler(
+        makeEvent({ prompt: '3 days in Rome in summer', language: 'en' }),
+        {} as never,
+        () => {},
+      )) as string,
+    );
+    assert.ok(capturedUserText.includes('Idioma de salida (obligatorio): English'));
+    assert.equal(parsed.days[0].themeTitle, 'Day 1');
+    assert.equal(parsed.destination, 'Destination');
+    assert.equal(parsed.country, 'Unknown');
+    assert.match(parsed.slug, /^destination-[0-9a-f]{6}$/);
   });
 });

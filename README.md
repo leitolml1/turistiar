@@ -20,6 +20,19 @@ npm run dev:frontend
 npx ampx sandbox
 ```
 
+## Idiomas (ES / EN)
+
+La interfaz está en español e inglés (selector `ES | EN` arriba a la derecha). La
+elección se guarda en `localStorage`; la primera vez se usa el idioma del navegador.
+
+- Textos de la UI: `frotnend/src/i18n/messages.ts` (el tipo `Messages` obliga a que
+  ambos idiomas tengan las mismas claves).
+- Demos: el español vive en `frotnend/src/data/demos.ts` y el inglés en
+  `frotnend/src/data/demoLocale.ts` (por id de parada; un test avisa si falta alguna).
+- Itinerarios generados: el frontend envía `language` a `generateTripPlan` y la Lambda
+  escribe lugares, descripciones y errores en ese idioma. Un viaje ya generado queda en
+  el idioma en que se creó.
+
 Sin `amplify_outputs.json`, el frontend usa los itinerarios de demostración y el
 historial en `localStorage`/`sessionStorage`. Con el archivo, genera y guarda
 viajes contra AppSync/DynamoDB y cae al respaldo local si algo falla.
@@ -77,7 +90,16 @@ la demo públicamente.
 
 ```bash
 npm test               # Lambda generate-trip (normalización, enriquecimiento, handler)
-npm run test:frontend  # utilidades de presupuesto/mapa y almacenamiento local
+npm run test:frontend  # utilidades de presupuesto/mapa, almacenamiento local y demos
 npm run typecheck      # backend
 npm --workspace=frotnend run typecheck  # frontend
 ```
+
+## Créditos de imágenes
+
+Las fotos de los itinerarios demo viven en `frotnend/public/demos/` y provienen de
+Wikimedia Commons (se sirven localmente, sin depender de terceros):
+
+- Buenos Aires: *CABA - Avenida 9 de Julio* (CC BY-SA)
+- Tokio: *Cherry tree in blossom @ Ueno Park* (CC BY-SA)
+- Lisboa: *Lisbon (36831596786)* (CC BY-SA)

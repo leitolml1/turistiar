@@ -10,9 +10,12 @@ import {
   getSuitabilityMeta,
   getTransitMeta,
   optimizePlanBudget,
+  createVariantSlug,
   parseDaysJson,
   projectCoordinatesToMap,
   removeStopFromPlan,
+  sanitizeDays,
+  tripFingerprint,
 } from './tripUtils.js';
 
 describe('tripUtils', () => {
@@ -90,5 +93,59 @@ describe('tripUtils', () => {
     assert.equal(parseDaysJson(JSON.stringify(sampleDays)).length, 3);
     assert.equal(parseDaysJson(sampleDays).length, 3);
     assert.deepEqual(parseDaysJson('invalid-json'), []);
+  });
+
+  it('sanitizeDays completa campos faltantes y descarta paradas o días inválidos', () => {
+    const days = sanitizeDays([
+      {
+        dayNumber: 1,
+        stops: [
+          null,
+          { placeName: '' },
+          {
+            placeName: 'Plaza',
+            estimatedCostUsd: 'caro',
+            coordinates: { lat: 'x', lng: 2 },
+            transitFromPrevious: { mode: 'WALK', durationMinutes: 5, estimatedCostUsd: 1 },
+            budgetAlternative: { name: '', estimatedCostUsd: 0 },
+          },
+          { id: 'b', placeName: 'Museo', estimatedCostUsd: 12, swapped: true },
+        ],
+      },
+      { dayNumber: 2, stops: [] },
+      'basura',
+    ]);
+
+    assert.equal(days.length, 1);
+    assert.equal(days[0].themeTitle, 'Día 1');
+    const [plaza, museo] = days[0].stops;
+    assert.equal(plaza.id, 'stop-1-3');
+    assert.equal(plaza.estimatedCostUsd, 0);
+    assert.equal(plaza.coordinates, null);
+    assert.equal(plaza.transitFromPrevious, null);
+    assert.equal(plaza.budgetAlternative, null);
+    assert.equal(museo.swapped, true);
+    assert.deepEqual(sanitizeDays(null), []);
+  });
+
+  it('el intercambio quita la foto del lugar original y cambia la huella del viaje', () => {
+    const ba = DEMO_TRIPS[0];
+    const stop = ba.days[0].stops.find((s) => s.budgetAlternative)!;
+    const before = tripFingerprint(ba.days);
+    const { plan } = applyStopSwap(
+      { ...ba, days: ba.days.map((d) => ({ ...d, stops: d.stops.map((s) => ({ ...s, imageUrl: 'x.jpg' })) })) },
+      ba.days[0].dayNumber,
+      stop.id,
+    );
+    const swapped = plan.days[0].stops.find((s) => s.id === stop.id)!;
+    assert.equal(swapped.imageUrl, null);
+    assert.notEqual(tripFingerprint(plan.days), before);
+    assert.equal(tripFingerprint(structuredClone(ba.days)), before);
+  });
+
+  it('createVariantSlug conserva la base y reemplaza el sufijo aleatorio', () => {
+    assert.match(createVariantSlug('buenos-aires-invierno'), /^buenos-aires-invierno-[0-9a-f]{6}$/);
+    assert.match(createVariantSlug('roma-1a2b3c'), /^roma-[0-9a-f]{6}$/);
+    assert.match(createVariantSlug(''), /^viaje-[0-9a-f]{6}$/);
   });
 });

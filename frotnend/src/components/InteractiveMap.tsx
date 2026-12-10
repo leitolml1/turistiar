@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '../i18n/I18nProvider';
 import { formatUsd, projectCoordinatesToMap } from '../lib/tripUtils';
 import type { TripStop } from '../types/trip';
 
@@ -19,6 +20,7 @@ export function InteractiveMap({
   onSelectStop,
   heightClass = 'h-[540px]',
 }: InteractiveMapProps) {
+  const { m } = useI18n();
   const [zoom, setZoom] = useState(1);
 
   const width = 460;
@@ -46,11 +48,11 @@ export function InteractiveMap({
             map
           </span>
           <span className="font-label text-label-lg text-light-on-surface">
-            Mapa sincronizado
+            {m.map.title}
           </span>
         </div>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">
-          DÍA {dayNumber} · {stops.length} {stops.length === 1 ? 'PARADA' : 'PARADAS'}
+          {m.map.header(dayNumber, stops.length)}
         </span>
       </div>
 
@@ -59,7 +61,7 @@ export function InteractiveMap({
           viewBox={`${minX} ${minY} ${zoomWidth} ${zoomHeight}`}
           className="w-full h-full select-none transition-all duration-surface-enter"
           role="img"
-          aria-label={`Mapa interactivo de ${destination}`}
+          aria-label={m.map.aria(destination)}
         >
           <defs>
             <pattern id="city-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -135,7 +137,7 @@ export function InteractiveMap({
                 fontSize="10"
                 letterSpacing="1.2"
               >
-                {destination.toUpperCase()} · PROYECCIÓN GEOGRÁFICA
+                {destination.toUpperCase()} · {m.map.projection}
               </text>
             </>
           )}
@@ -158,8 +160,18 @@ export function InteractiveMap({
             return (
               <g
                 key={pt.stop.id}
-                className="cursor-pointer"
+                className="cursor-pointer focus:outline-none"
+                role="button"
+                tabIndex={0}
+                aria-label={m.map.pin(pt.index + 1, pt.stop.placeName)}
+                aria-pressed={isActive}
                 onClick={() => onSelectStop(pt.stop.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onSelectStop(pt.stop.id);
+                  }
+                }}
               >
                 {isActive && (
                   <circle
@@ -199,7 +211,7 @@ export function InteractiveMap({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.3).toFixed(1)))}
-            aria-label="Acercar mapa"
+            aria-label={m.map.zoomIn}
             className="w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shadow-sm hover:border-light-primary"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -209,7 +221,7 @@ export function InteractiveMap({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(1, +(z - 0.3).toFixed(1)))}
-            aria-label="Alejar mapa"
+            aria-label={m.map.zoomOut}
             className="w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface shadow-sm hover:border-light-primary"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -219,7 +231,7 @@ export function InteractiveMap({
           <button
             type="button"
             onClick={() => setZoom(1)}
-            aria-label="Centrar ruta"
+            aria-label={m.map.recenter}
             className="w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center justify-center text-light-primary shadow-sm hover:border-light-primary"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
