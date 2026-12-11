@@ -17,6 +17,17 @@ frontend:
       commands:
         - nvm use 22 || nvm install 22
         - node -v
+        # El lockfile se generó en Windows y no incluye el binario de Rollup para
+        # Linux (bug de npm con dependencias opcionales). Se instala la versión
+        # exacta de Rollup del lockfile solo si falta.
+        - |
+          if ! node -e "require('@rollup/rollup-linux-x64-gnu')" 2>/dev/null; then
+            ROLLUP_VERSION=$(node -p "require('rollup/package.json').version")
+            npm pack "@rollup/rollup-linux-x64-gnu@${ROLLUP_VERSION}" --silent
+            mkdir -p node_modules/@rollup/rollup-linux-x64-gnu
+            tar -xzf rollup-rollup-linux-x64-gnu-${ROLLUP_VERSION}.tgz -C node_modules/@rollup/rollup-linux-x64-gnu --strip-components=1
+            rm -f rollup-rollup-linux-x64-gnu-${ROLLUP_VERSION}.tgz
+          fi
     build:
       commands:
         - npm run build:frontend
