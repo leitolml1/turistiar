@@ -49,7 +49,122 @@
 }
 
 .anim-delay-1 {
-  animation-delay: 80ms;
+  animation-delay: 120ms;
+}
+
+.anim-delay-2 {
+  animation-delay: 240ms;
+}
+
+.anim-delay-3 {
+  animation-delay: 360ms;
+}
+
+.anim-delay-4 {
+  animation-delay: 480ms;
+}
+
+.anim-delay-5 {
+  animation-delay: 600ms;
+}
+
+/* Palabra rotativa del título (estaciones) */
+@keyframes wordIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes growX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.season-word {
+  animation: wordIn 0.6s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.season-underline {
+  transform-origin: left center;
+  animation: growX 0.9s cubic-bezier(0.2, 0, 0, 1) 0.15s both;
+}
+
+.anim-grow-x {
+  transform-origin: left center;
+  animation: growX 1.4s cubic-bezier(0.2, 0, 0, 1) 0.8s both;
+}
+
+/* Tarjeta de vista previa flotando */
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.anim-float {
+  animation: floatY 7s ease-in-out 1.2s infinite;
+}
+
+/* Brillo que cruza el botón principal */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: shimmer 3.6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.btn-shimmer:disabled::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* Aparición al hacer scroll (ver components/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
 }
 
 .anim-stop {
@@ -74,6 +189,84 @@
 }
 
 .card-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px -12px rgba(0, 58, 62, 0.12);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 44px -20px rgba(11, 42, 45, 0.35);
+}
+
+/* Fondo del hero: foto con zoom lento (Ken Burns) + degradado verde azulado */
+@keyframes kenBurns {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-2%, -1.5%, 0);
+  }
+}
+
+.hero-backdrop {
+  background-color: #0b2a2d;
+  isolation: isolate;
+}
+
+.hero-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/demos/buenos-aires.jpg') center 40% / cover no-repeat;
+  transform-origin: 70% 40%;
+  animation: kenBurns 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.hero-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 50% at 85% 20%, rgba(196, 96, 47, 0.28), transparent 70%),
+    linear-gradient(105deg, rgba(6, 30, 33, 0.97) 0%, rgba(8, 38, 41, 0.9) 45%, rgba(11, 42, 45, 0.62) 100%);
+}
+
+/* Textura sutil de puntos para bandas oscuras */
+.dot-texture {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* "Reducir movimiento": nada se desplaza ni hace zoom; quedan solo fundidos. */
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter,
+  .anim-stop,
+  .season-word,
+  .season-underline,
+  .anim-grow-x {
+    animation-name: fadeIn;
+  }
+  .route-animated,
+  .pin-halo,
+  .anim-float,
+  .hero-backdrop::before,
+  .btn-shimmer::after {
+    animation: none;
+  }
+  .reveal {
+    transform: none;
+    transition: opacity 0.7s ease-out;
+  }
+  .card-lift,
+  .card-lift:hover {
+    transition: none;
+    transform: none;
+  }
 }

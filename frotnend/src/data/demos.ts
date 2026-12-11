@@ -18,7 +18,7 @@ export const DEMO_CARDS: DemoCardMeta[] = [
     badge: 'DEMO PRINCIPAL',
     badgeHighlight: true,
     title: 'Buenos Aires en Invierno',
-    budgetLabel: '$320',
+    budgetLabel: '$320 USD',
     summary:
       '3 días · Recoleta, Palermo, San Telmo y Av. Corrientes con refugios cálidos al caer el sol.',
     climateMeta: '8°C–15°C · Luz 18:05',
@@ -30,7 +30,7 @@ export const DEMO_CARDS: DemoCardMeta[] = [
     slug: 'tokio-primavera',
     badge: 'MOCHILERO',
     title: 'Tokio en Primavera',
-    budgetLabel: '$400',
+    budgetLabel: '$400 USD',
     summary:
       '4 días · Yanaka, Asakusa, parques con cerezos al amanecer y mercados callejeros.',
     climateMeta: '12°C–20°C · Luz 18:15',
@@ -42,7 +42,7 @@ export const DEMO_CARDS: DemoCardMeta[] = [
     slug: 'lisboa-otono',
     badge: 'CONFORT',
     title: 'Lisboa en Otoño',
-    budgetLabel: '$650',
+    budgetLabel: '$650 USD',
     summary:
       '3 días · Miradores de Alfama, tranvía histórico, Chiado y tardes de fado en interior.',
     climateMeta: '15°C–22°C · Luz 17:45',

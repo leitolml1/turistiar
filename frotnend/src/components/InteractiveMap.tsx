@@ -41,17 +41,17 @@ export function InteractiveMap({
   const minY = Math.max(0, Math.min(height - zoomHeight, centerY - zoomHeight / 2));
 
   return (
-    <div className="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col shadow-sm">
-      <div className="px-gutter-md py-gutter-sm border-b border-light-outline-variant flex items-center justify-between bg-light-surface-container-low">
+    <div className="rounded-xl bg-light-surface-container-lowest overflow-hidden flex flex-col shadow-card">
+      <div className="px-gutter-md py-gutter-sm flex items-center justify-between bg-ink text-on-ink">
         <div className="flex items-center gap-gutter-xs">
-          <span className="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">
+          <span className="material-symbols-outlined text-[18px] text-[#F4B48F]" aria-hidden="true">
             map
           </span>
-          <span className="font-label text-label-lg text-light-on-surface">
+          <span className="font-label text-label-lg text-on-ink">
             {m.map.title}
           </span>
         </div>
-        <span className="font-mono text-mono-sm text-light-on-surface-variant">
+        <span className="font-mono text-mono-sm text-on-ink-muted">
           {m.map.header(dayNumber, stops.length)}
         </span>
       </div>
@@ -68,13 +68,13 @@ export function InteractiveMap({
               <path
                 d="M 24 0 L 0 0 0 24"
                 fill="none"
-                stroke="#F4F4F5"
+                stroke="#EDE5D8"
                 strokeWidth="1"
               />
             </pattern>
           </defs>
 
-          <rect width={width} height={height} fill="#FFFFFF" />
+          <rect width={width} height={height} fill="#FBF8F2" />
           <rect width={width} height={height} fill="url(#city-grid)" />
 
           {isBuenosAires ? (
@@ -101,9 +101,9 @@ export function InteractiveMap({
                 stroke="#BBF7D0"
                 strokeWidth="1"
               />
-              <line x1="35" y1="85" x2="365" y2="260" stroke="#E4E4E7" strokeWidth="3.5" />
-              <line x1="255" y1="40" x2="295" y2="480" stroke="#E4E4E7" strokeWidth="4" />
-              <line x1="60" y1="305" x2="365" y2="310" stroke="#E4E4E7" strokeWidth="3" />
+              <line x1="35" y1="85" x2="365" y2="260" stroke="#E3DBCD" strokeWidth="3.5" />
+              <line x1="255" y1="40" x2="295" y2="480" stroke="#E3DBCD" strokeWidth="4" />
+              <line x1="60" y1="305" x2="365" y2="310" stroke="#E3DBCD" strokeWidth="3" />
               <text
                 x="412"
                 y="130"
@@ -123,12 +123,12 @@ export function InteractiveMap({
                 cy="240"
                 r="145"
                 fill="none"
-                stroke="#E4E4E7"
+                stroke="#E3DBCD"
                 strokeWidth="1.5"
                 strokeDasharray="4 6"
               />
-              <line x1="24" y1="240" x2="436" y2="240" stroke="#F4F4F5" strokeWidth="2.5" />
-              <line x1="230" y1="24" x2="230" y2="450" stroke="#F4F4F5" strokeWidth="2.5" />
+              <line x1="24" y1="240" x2="436" y2="240" stroke="#EDE5D8" strokeWidth="2.5" />
+              <line x1="230" y1="24" x2="230" y2="450" stroke="#EDE5D8" strokeWidth="2.5" />
               <text
                 x="24"
                 y="34"
@@ -156,7 +156,7 @@ export function InteractiveMap({
           {points.map((pt) => {
             const isActive = pt.stop.id === activePoint?.stop.id;
             const r = isActive ? 15 : 12;
-            const fill = isActive ? '#50290C' : '#003A3E';
+            const fill = isActive ? '#C4602F' : '#003A3E';
             return (
               <g
                 key={pt.stop.id}
@@ -179,7 +179,7 @@ export function InteractiveMap({
                     cx={pt.x}
                     cy={pt.y}
                     r="22"
-                    fill="#50290C"
+                    fill="#C4602F"
                   />
                 )}
                 <circle
@@ -242,9 +242,9 @@ export function InteractiveMap({
 
         {/* Tarjeta flotante de parada activa */}
         {activePoint && (
-          <div className="absolute bottom-gutter-md left-gutter-md right-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md shadow-sm">
+          <div className="absolute bottom-gutter-md left-gutter-md right-gutter-md rounded-lg bg-light-surface-container-lowest p-gutter-md flex items-center justify-between gap-gutter-md shadow-elevated">
             <div className="flex items-center gap-gutter-sm min-w-0">
-              <span className="w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-full bg-accent text-white font-mono text-mono-sm inline-flex items-center justify-center shrink-0">
                 {activePoint.index + 1}
               </span>
               <div className="min-w-0">

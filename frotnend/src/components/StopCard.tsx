@@ -34,15 +34,15 @@ export function StopCard({
     <div className="anim-stop">
       {transit && transitMeta && (
         <div className="flex items-center gap-gutter-md pl-gutter-md md:pl-[78px] py-gutter-sm">
-          <div className="w-[2px] h-6 bg-light-outline-variant" />
-          <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface-variant">
+          <div className="w-[2px] h-6 bg-light-surface-container-highest" />
+          <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant">
             <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
               {transitMeta.icon}
             </span>
             <span>
               {m.stop.transit(transit.durationMinutes, transitMeta.label)}
               {transit.estimatedCostUsd > 0
-                ? ` · ${formatUsd(transit.estimatedCostUsd)}`
+                ? ` · ${formatUsd(transit.estimatedCostUsd)} USD`
                 : ''}
             </span>
           </span>
@@ -61,8 +61,8 @@ export function StopCard({
 
         <div className="hidden md:block pt-[22px] shrink-0">
           <span
-            className={`w-6 h-6 rounded-full ${
-              isActive ? 'bg-light-tertiary' : 'bg-light-primary'
+            className={`w-7 h-7 rounded-full ${
+              isActive ? 'bg-accent ring-4 ring-accent-soft' : 'bg-light-primary'
             } text-light-on-primary font-mono text-mono-sm inline-flex items-center justify-center transition-colors duration-state-change`}
           >
             {index + 1}
@@ -72,9 +72,9 @@ export function StopCard({
         <article
           onMouseEnter={() => onFocus(stop.id)}
           onClick={() => onFocus(stop.id)}
-          className={`flex-1 rounded-lg bg-light-surface-container-lowest border ${
-            isActive ? 'border-light-primary' : 'border-light-outline-variant'
-          } p-gutter-md flex flex-col gap-gutter-sm cursor-pointer transition-colors duration-state-change card-lift`}
+          className={`flex-1 rounded-lg bg-light-surface-container-lowest border-l-4 ${cat.accentClass} shadow-card ${
+            isActive ? 'ring-2 ring-light-primary/70' : ''
+          } p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-sm cursor-pointer transition-shadow duration-state-change card-lift`}
         >
           <div className="flex md:hidden items-center justify-between">
             <span className="font-mono text-mono-sm text-light-primary tabular-nums">
@@ -119,7 +119,7 @@ export function StopCard({
                   src={stop.imageUrl}
                   alt={stop.placeName}
                   loading="lazy"
-                  className="w-14 h-14 rounded-md object-cover border border-light-outline-variant hidden sm:block"
+                  className="w-16 h-16 rounded-md object-cover shadow-card hidden sm:block"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                   }}
@@ -153,7 +153,7 @@ export function StopCard({
                 <span>
                   {m.stop.swapFor(
                     stop.budgetAlternative.name.split('(')[0].trim(),
-                    formatUsd(stop.budgetAlternative.estimatedCostUsd),
+                    `${formatUsd(stop.budgetAlternative.estimatedCostUsd)} USD`,
                   )}
                 </span>
               </button>

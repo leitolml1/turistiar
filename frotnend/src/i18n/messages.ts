@@ -59,6 +59,9 @@ const es = {
     myTrips: 'Mis viajes',
     heroChip: 'Itinerarios por luz solar, clima y presupuesto',
     heroTitle: 'Viajes con ritmo propio, pensados para cada estación.',
+    heroTitleLead: 'Viajes con ritmo propio, pensados para',
+    // Rota por las estaciones y termina en la última (frase completa).
+    heroSeasons: ['el invierno.', 'la primavera.', 'el verano.', 'el otoño.', 'cada estación.'],
     heroText:
       'Escribe a dónde quieres ir, en qué época y con qué presupuesto. Generamos una línea de tiempo horaria sin desvíos ni sorpresas.',
     promptLabel: 'Describe tu viaje',
@@ -77,19 +80,19 @@ const es = {
     suggestionsLabel: 'Sugerencias:',
     suggestions: [
       {
-        label: 'Buenos Aires · Invierno · $320',
+        label: 'Buenos Aires · Invierno · $320 USD',
         prompt: 'Quiero viajar a Buenos Aires a mediados de invierno por 3 días con $320 USD',
         days: 3,
         budget: 320,
       },
       {
-        label: 'Kioto · Primavera · $500',
+        label: 'Kioto · Primavera · $500 USD',
         prompt: '4 días en Kioto en primavera con presupuesto de $500 USD',
         days: 4,
         budget: 500,
       },
       {
-        label: 'Roma · Verano · $600',
+        label: 'Roma · Verano · $600 USD',
         prompt: '3 días en Roma en verano con $600 USD evitando el calor del mediodía',
         days: 3,
         budget: 600,
@@ -110,6 +113,16 @@ const es = {
     withinBudget: 'EN PRESUPUESTO',
     previewBadges: ['☀️ Sol', '☀️ 14°C', '☕ Refugio'],
     openFullTrip: 'Abrir itinerario interactivo completo →',
+    heroStats: [
+      { value: '1–7', label: 'días por itinerario' },
+      { value: 'USD', label: 'presupuesto en vivo' },
+      { value: 'IA', label: 'con Amazon Bedrock' },
+    ],
+    propsEyebrow: 'POR QUÉ TEMPOTRIP',
+    propsTitle: 'Un plan que entiende la ciudad, el clima y tu bolsillo',
+    footerTagline: 'Itinerarios por luz solar, clima y presupuesto.',
+    footerTech: 'Hecho con AWS Amplify Gen 2 y Amazon Bedrock.',
+    footerCredits: 'Fotos de demos: Wikimedia Commons (CC BY-SA).',
     props: [
       {
         title: 'Horario solar inteligente',
@@ -156,7 +169,7 @@ const es = {
     tripDays: 'Días del itinerario',
     dayCost: (amount: string) => `Día: ${amount} USD`,
     packing: 'Equipaje:',
-    localCurrency: (code: string) => `Moneda local: ${code}`,
+    localCurrency: (code: string) => `Precios en USD · Moneda local: ${code}`,
     emptyDay: 'No quedan paradas en este día.',
     restoreTrip: 'Restaurar itinerario original',
   },
@@ -260,6 +273,8 @@ const en: Messages = {
     myTrips: 'My trips',
     heroChip: 'Itineraries by daylight, weather and budget',
     heroTitle: 'Trips at your own pace, designed for every season.',
+    heroTitleLead: 'Trips at your own pace, designed for',
+    heroSeasons: ['winter.', 'spring.', 'summer.', 'autumn.', 'every season.'],
     heroText:
       'Tell us where you want to go, when, and on what budget. We build an hour-by-hour timeline with no detours or surprises.',
     promptLabel: 'Describe your trip',
@@ -276,19 +291,19 @@ const en: Messages = {
     suggestionsLabel: 'Suggestions:',
     suggestions: [
       {
-        label: 'Buenos Aires · Winter · $320',
+        label: 'Buenos Aires · Winter · $320 USD',
         prompt: 'I want to visit Buenos Aires in mid-winter for 3 days with $320 USD',
         days: 3,
         budget: 320,
       },
       {
-        label: 'Kyoto · Spring · $500',
+        label: 'Kyoto · Spring · $500 USD',
         prompt: '4 days in Kyoto in spring with a $500 USD budget',
         days: 4,
         budget: 500,
       },
       {
-        label: 'Rome · Summer · $600',
+        label: 'Rome · Summer · $600 USD',
         prompt: '3 days in Rome in summer with $600 USD, avoiding the midday heat',
         days: 3,
         budget: 600,
@@ -309,6 +324,16 @@ const en: Messages = {
     withinBudget: 'WITHIN BUDGET',
     previewBadges: ['☀️ Sunny', '☀️ 14°C', '☕ Shelter'],
     openFullTrip: 'Open the full interactive itinerary →',
+    heroStats: [
+      { value: '1–7', label: 'days per itinerary' },
+      { value: 'USD', label: 'live budget' },
+      { value: 'AI', label: 'powered by Amazon Bedrock' },
+    ],
+    propsEyebrow: 'WHY TEMPOTRIP',
+    propsTitle: 'A plan that understands the city, the weather and your wallet',
+    footerTagline: 'Itineraries by daylight, weather and budget.',
+    footerTech: 'Built with AWS Amplify Gen 2 and Amazon Bedrock.',
+    footerCredits: 'Demo photos: Wikimedia Commons (CC BY-SA).',
     props: [
       {
         title: 'Smart daylight scheduling',
@@ -355,7 +380,7 @@ const en: Messages = {
     tripDays: 'Itinerary days',
     dayCost: (amount: string) => `Day: ${amount} USD`,
     packing: 'Packing:',
-    localCurrency: (code: string) => `Local currency: ${code}`,
+    localCurrency: (code: string) => `Prices in USD · Local currency: ${code}`,
     emptyDay: 'There are no stops left on this day.',
     restoreTrip: 'Restore original itinerary',
   },

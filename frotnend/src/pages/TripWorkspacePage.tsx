@@ -255,7 +255,7 @@ export function TripWorkspacePage() {
   return (
     <div className="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
       {/* Sticky Top Bar (Responsive Desktop + Mobile) */}
-      <header className="sticky top-0 z-30 w-full bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <header className="sticky top-0 z-30 w-full bg-ink text-on-ink border-b border-ink-line shadow-card">
         <div className="max-w-[1280px] mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm md:py-gutter-md flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between gap-gutter-md">
             {/* Left: Back + Destination */}
@@ -263,7 +263,7 @@ export function TripWorkspacePage() {
               <Link
                 to="/"
                 aria-label={m.trip.backToSearch}
-                className="w-8 h-8 md:w-9 md:h-9 rounded-full border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface hover:border-light-primary transition-colors duration-state-change shrink-0"
+                className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/10 border border-white/15 inline-flex items-center justify-center text-on-ink hover:bg-white/20 transition-colors duration-state-change shrink-0"
               >
                 <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_back
@@ -271,14 +271,14 @@ export function TripWorkspacePage() {
               </Link>
               <div className="flex flex-col min-w-0">
                 <div className="flex items-baseline gap-gutter-sm">
-                  <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface truncate">
+                  <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-ink truncate">
                     {plan.destination}
                   </h1>
-                  <span className="hidden sm:inline font-body text-body-sm text-light-on-surface-variant shrink-0">
+                  <span className="hidden sm:inline font-body text-body-sm text-on-ink-muted shrink-0">
                     {plan.country} · {plan.days.length} {m.common.days(plan.days.length)}
                   </span>
                 </div>
-                <div className="inline-flex items-center gap-gutter-xs text-light-tertiary min-w-0">
+                <div className="inline-flex items-center gap-gutter-xs text-[#F4B48F] min-w-0">
                   <span className="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">
                     wb_twilight
                   </span>
@@ -295,6 +295,7 @@ export function TripWorkspacePage() {
                 <BudgetThermometer
                   totalUsd={totalUsd}
                   targetUsd={plan.targetBudgetUsd}
+                  tone="dark"
                 />
               </div>
 
@@ -302,7 +303,7 @@ export function TripWorkspacePage() {
                 <button
                   type="button"
                   onClick={handleOptimizeAll}
-                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change"
+                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-accent text-white hover:bg-accent-hover transition-colors duration-state-change"
                 >
                   <span className="material-symbols-outlined text-[16px] md:text-[18px]" aria-hidden="true">
                     auto_awesome
@@ -318,7 +319,7 @@ export function TripWorkspacePage() {
                   disabled={shareStatus === 'saving'}
                   onClick={handleShareTrip}
                   aria-label={m.trip.shareAria}
-                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change"
+                  className="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm md:px-gutter-md py-gutter-xs md:py-gutter-sm rounded-full bg-white/10 border border-white/15 text-on-ink hover:bg-white/20 disabled:opacity-60 transition-colors duration-state-change"
                 >
                   <span className="material-symbols-outlined text-[16px] md:text-[18px]" aria-hidden="true">
                     share
@@ -328,7 +329,7 @@ export function TripWorkspacePage() {
                   </span>
                 </button>
 
-                <LanguageToggle />
+                <LanguageToggle tone="dark" />
               </div>
             </div>
           </div>
@@ -339,6 +340,7 @@ export function TripWorkspacePage() {
               totalUsd={totalUsd}
               targetUsd={plan.targetBudgetUsd}
               compact
+              tone="dark"
             />
           </div>
 
@@ -346,7 +348,7 @@ export function TripWorkspacePage() {
           <div
             role="tablist"
             aria-label={m.trip.mobileViews}
-            className="grid lg:hidden grid-cols-2 p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant"
+            className="grid lg:hidden grid-cols-2 p-gutter-xs rounded-full bg-white/5 border border-white/15"
           >
             <button
               type="button"
@@ -355,8 +357,8 @@ export function TripWorkspacePage() {
               onClick={() => setMobileView('timeline')}
               className={`inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-md ${
                 mobileView === 'timeline'
-                  ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
-                  : 'text-light-on-surface-variant'
+                  ? 'bg-on-ink text-ink'
+                  : 'text-on-ink-muted'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -371,8 +373,8 @@ export function TripWorkspacePage() {
               onClick={() => setMobileView('map')}
               className={`inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-full font-label text-label-md ${
                 mobileView === 'map'
-                  ? 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant'
-                  : 'text-light-on-surface-variant'
+                  ? 'bg-on-ink text-ink'
+                  : 'text-on-ink-muted'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
@@ -397,7 +399,7 @@ export function TripWorkspacePage() {
               </div>
             )}
             {shareNotice && (
-              <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div className="rounded-lg bg-light-surface-container-lowest shadow-card px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex items-center gap-gutter-sm min-w-0">
                   <span className="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">
                     link
@@ -461,7 +463,7 @@ export function TripWorkspacePage() {
               <div
                 role="tablist"
                 aria-label={m.trip.tripDays}
-                className="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant"
+                className="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-lowest shadow-card"
               >
                 {plan.days.map((d) => {
                   const selected = d.dayNumber === currentDay.dayNumber;
@@ -490,7 +492,7 @@ export function TripWorkspacePage() {
             </div>
 
             <div className="pt-gutter-xs">
-              <h2 className="font-body text-title-lg md:text-headline-md text-light-on-surface">
+              <h2 className="font-headline text-headline-lg-mobile md:text-[34px] md:leading-[40px] text-light-on-surface">
                 {currentDay.themeTitle}
               </h2>
               {currentDay.weatherNote && (
@@ -502,7 +504,7 @@ export function TripWorkspacePage() {
 
             {/* Daylight & Packing Bento Strip */}
             {plan.packingTips.length > 0 && (
-              <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div className="rounded-lg bg-light-surface-container-lowest shadow-card px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="flex flex-wrap items-center gap-gutter-sm">
                   <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
                     <span className="material-symbols-outlined text-[15px] text-warning" aria-hidden="true">
@@ -524,7 +526,7 @@ export function TripWorkspacePage() {
           {/* Vertical Timeline */}
           <div className="flex flex-col">
             {currentDay.stops.length === 0 ? (
-              <div className="rounded-lg border border-light-outline-variant p-gutter-lg text-center flex flex-col gap-gutter-sm">
+              <div className="rounded-lg bg-light-surface-container-lowest shadow-card p-gutter-lg text-center flex flex-col gap-gutter-sm">
                 <p className="font-body text-body-md text-light-on-surface-variant">
                   {m.trip.emptyDay}
                 </p>

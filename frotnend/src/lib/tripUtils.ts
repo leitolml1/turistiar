@@ -194,26 +194,28 @@ export function getCategoryMeta(category: Category, lang: Lang = 'es'): {
   label: string;
   bgClass: string;
   textClass: string;
+  /** Borde de acento de la tarjeta de parada. */
+  accentClass: string;
 } {
   switch (category) {
     case 'CULTURE':
-      return { label: getMessages(lang).categories.CULTURE, bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture' };
+      return { label: getMessages(lang).categories.CULTURE, bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture', accentClass: 'border-l-cat-culture' };
     case 'FOOD':
-      return { label: getMessages(lang).categories.FOOD, bgClass: 'bg-cat-food-bg', textClass: 'text-cat-food' };
+      return { label: getMessages(lang).categories.FOOD, bgClass: 'bg-cat-food-bg', textClass: 'text-cat-food', accentClass: 'border-l-cat-food' };
     case 'OUTDOOR':
-      return { label: getMessages(lang).categories.OUTDOOR, bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor' };
+      return { label: getMessages(lang).categories.OUTDOOR, bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor', accentClass: 'border-l-cat-outdoor' };
     case 'NIGHTLIFE':
-      return { label: getMessages(lang).categories.NIGHTLIFE, bgClass: 'bg-cat-nightlife-bg', textClass: 'text-cat-nightlife' };
+      return { label: getMessages(lang).categories.NIGHTLIFE, bgClass: 'bg-cat-nightlife-bg', textClass: 'text-cat-nightlife', accentClass: 'border-l-cat-nightlife' };
     case 'CAFE_BREAK':
-      return { label: getMessages(lang).categories.CAFE_BREAK, bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe' };
+      return { label: getMessages(lang).categories.CAFE_BREAK, bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe', accentClass: 'border-l-cat-cafe' };
     case 'INDOOR':
-      return { label: getMessages(lang).categories.INDOOR, bgClass: 'bg-cat-transit-bg', textClass: 'text-cat-transit' };
+      return { label: getMessages(lang).categories.INDOOR, bgClass: 'bg-cat-transit-bg', textClass: 'text-cat-transit', accentClass: 'border-l-cat-transit' };
     case 'SHOPPING':
-      return { label: getMessages(lang).categories.SHOPPING, bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe' };
+      return { label: getMessages(lang).categories.SHOPPING, bgClass: 'bg-cat-cafe-bg', textClass: 'text-cat-cafe', accentClass: 'border-l-cat-cafe' };
     case 'RELAX':
-      return { label: getMessages(lang).categories.RELAX, bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor' };
+      return { label: getMessages(lang).categories.RELAX, bgClass: 'bg-cat-outdoor-bg', textClass: 'text-cat-outdoor', accentClass: 'border-l-cat-outdoor' };
     default:
-      return { label: getMessages(lang).categories.fallback, bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture' };
+      return { label: getMessages(lang).categories.fallback, bgClass: 'bg-cat-culture-bg', textClass: 'text-cat-culture', accentClass: 'border-l-cat-culture' };
   }
 }
 

@@ -51,12 +51,12 @@ export function SavedTripsDrawer({ open, onClose }: SavedTripsDrawerProps) {
         role="dialog"
         aria-modal="true"
         aria-label={m.drawer.title}
-        className="w-full max-w-md bg-light-surface-container-lowest h-full border-l border-light-outline-variant flex flex-col shadow-xl"
+        className="w-full max-w-md bg-light-surface h-full flex flex-col shadow-elevated"
       >
-        <header className="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+        <header className="px-gutter-lg py-gutter-md bg-ink text-on-ink flex items-center justify-between">
           <div>
-            <h2 className="font-title text-title-lg text-light-on-surface">{m.drawer.title}</h2>
-            <p className="font-mono text-mono-sm text-light-on-surface-variant">
+            <h2 className="font-headline text-headline-md text-on-ink">{m.drawer.title}</h2>
+            <p className="font-mono text-mono-sm text-on-ink-muted">
               {isBackendConnected() ? m.drawer.cloud : m.drawer.local}
             </p>
           </div>
@@ -64,7 +64,7 @@ export function SavedTripsDrawer({ open, onClose }: SavedTripsDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label={m.drawer.closePanel}
-            className="w-8 h-8 rounded-full border border-light-outline-variant inline-flex items-center justify-center hover:border-light-primary"
+            className="w-8 h-8 rounded-full bg-white/10 border border-white/15 inline-flex items-center justify-center hover:bg-white/20"
           >
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
               close
@@ -82,7 +82,7 @@ export function SavedTripsDrawer({ open, onClose }: SavedTripsDrawerProps) {
               {error}
             </div>
           ) : trips.length === 0 ? (
-            <div className="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg text-center flex flex-col gap-gutter-sm">
+            <div className="rounded-lg bg-light-surface-container-lowest shadow-card p-gutter-lg text-center flex flex-col gap-gutter-sm">
               <span className="material-symbols-outlined text-[28px] text-light-primary mx-auto">
                 explore
               </span>
@@ -99,7 +99,7 @@ export function SavedTripsDrawer({ open, onClose }: SavedTripsDrawerProps) {
                 key={trip.slug}
                 to={`/trip/${trip.slug}`}
                 onClick={onClose}
-                className="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs"
+                className="rounded-lg bg-light-surface-container-lowest shadow-card p-gutter-md card-lift flex flex-col gap-gutter-xs"
               >
                 <div className="flex items-center justify-between gap-gutter-sm">
                   <span className="font-title text-title-md text-light-on-surface">
