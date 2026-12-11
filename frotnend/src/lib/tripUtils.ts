@@ -365,15 +365,38 @@ export function sanitizeDays(raw: unknown): TripDay[] {
   return days;
 }
 
-export function parseDaysJson(daysJson: unknown): TripDay[] {
-  if (typeof daysJson === 'string') {
+/**
+ * Los campos AWSJSON de AppSync pueden llegar serializados una o más veces
+ * (p. ej. si la Lambda devuelve un string, AppSync lo vuelve a serializar).
+ * Desenvuelve hasta `maxDepth` capas de JSON.
+ */
+export function unwrapJson(value: unknown, maxDepth = 3): unknown {
+  let current = value;
+  for (let i = 0; i < maxDepth && typeof current === 'string'; i++) {
     try {
-      return sanitizeDays(JSON.parse(daysJson));
+      current = JSON.parse(current);
     } catch {
-      return [];
+      return current;
     }
   }
-  return sanitizeDays(daysJson);
+  return current;
+}
+
+export function parseDaysJson(daysJson: unknown): TripDay[] {
+  return sanitizeDays(unwrapJson(daysJson));
+}
+
+/**
+ * Interpreta la respuesta de generateTripPlan. Devuelve null si no es un
+ * itinerario utilizable (sin slug o sin días con paradas).
+ */
+export function parseTripPlanPayload(data: unknown): TripPlan | null {
+  const value = unwrapJson(data);
+  if (!isRecord(value)) return null;
+  if (typeof value.slug !== 'string' || !value.slug.trim()) return null;
+  const days = sanitizeDays(value.days);
+  if (days.length === 0) return null;
+  return { ...(value as unknown as TripPlan), days };
 }
 
 /** Huella de las paradas para saber si un itinerario fue editado. */

@@ -212,6 +212,7 @@ const es = {
       'Falta amplify_outputs.json en la raíz del proyecto. Ejecuta `npx ampx sandbox` para conectar el backend AWS.',
     generateFailed: 'No se pudo generar el itinerario.',
     emptyResponse: 'El servidor devolvió una respuesta vacía.',
+    invalidResponse: 'La IA devolvió un itinerario incompleto. Intenta de nuevo.',
     saveFailed: 'Error al guardar el itinerario en DynamoDB.',
   },
 };
@@ -422,6 +423,7 @@ const en: Messages = {
       'amplify_outputs.json is missing from the project root. Run `npx ampx sandbox` to connect the AWS backend.',
     generateFailed: "The itinerary couldn't be generated.",
     emptyResponse: 'The server returned an empty response.',
+    invalidResponse: 'The AI returned an incomplete itinerary. Please try again.',
     saveFailed: 'Error saving the itinerary to DynamoDB.',
   },
 };

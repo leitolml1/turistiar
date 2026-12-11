@@ -12,6 +12,7 @@ import {
   optimizePlanBudget,
   createVariantSlug,
   parseDaysJson,
+  parseTripPlanPayload,
   projectCoordinatesToMap,
   removeStopFromPlan,
   sanitizeDays,
@@ -147,5 +148,32 @@ describe('tripUtils', () => {
     assert.match(createVariantSlug('buenos-aires-invierno'), /^buenos-aires-invierno-[0-9a-f]{6}$/);
     assert.match(createVariantSlug('roma-1a2b3c'), /^roma-[0-9a-f]{6}$/);
     assert.match(createVariantSlug(''), /^viaje-[0-9a-f]{6}$/);
+  });
+});
+
+describe('parseTripPlanPayload (respuesta AWSJSON de generateTripPlan)', () => {
+  const plan = DEMO_TRIPS[0];
+
+  it('acepta el plan como objeto, JSON simple o JSON doblemente serializado', () => {
+    const once = JSON.stringify(plan);
+    const twice = JSON.stringify(once);
+    for (const payload of [plan, once, twice]) {
+      const parsed = parseTripPlanPayload(payload);
+      assert.ok(parsed, 'debería parsear');
+      assert.equal(parsed.slug, plan.slug);
+      assert.equal(parsed.days.length, plan.days.length);
+    }
+  });
+
+  it('rechaza respuestas sin slug, sin días o inválidas', () => {
+    assert.equal(parseTripPlanPayload(JSON.stringify({ ...plan, slug: undefined })), null);
+    assert.equal(parseTripPlanPayload(JSON.stringify({ ...plan, days: [] })), null);
+    assert.equal(parseTripPlanPayload('no es json'), null);
+    assert.equal(parseTripPlanPayload(null), null);
+  });
+
+  it('parseDaysJson también desenvuelve daysJson doblemente serializado', () => {
+    const twice = JSON.stringify(JSON.stringify(plan.days));
+    assert.equal(parseDaysJson(twice).length, plan.days.length);
   });
 });

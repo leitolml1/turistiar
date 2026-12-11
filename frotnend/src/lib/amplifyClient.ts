@@ -15,6 +15,7 @@ import {
   calculateTripTotal,
   createVariantSlug,
   parseDaysJson,
+  parseTripPlanPayload,
   tripFingerprint,
 } from './tripUtils';
 
@@ -63,10 +64,10 @@ export async function generateTripPlanApi(input: {
     throw new Error(getMessages().api.emptyResponse);
   }
 
-  const parsed =
-    typeof response.data === 'string'
-      ? (JSON.parse(response.data) as TripPlan)
-      : (response.data as unknown as TripPlan);
+  const parsed = parseTripPlanPayload(response.data);
+  if (!parsed) {
+    throw new Error(getMessages().api.invalidResponse);
+  }
 
   setActivePreviewTrip(parsed);
   writeLocalTrip(parsed);
